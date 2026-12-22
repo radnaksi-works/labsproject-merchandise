@@ -1,0 +1,28 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AppShell } from './components/layout/AppShell';
+import { BrandStoryPage } from './pages/BrandStoryPage';
+import { CatalogPage } from './pages/CatalogPage';
+import { HomePage } from './pages/HomePage';
+import { LookbookPage } from './pages/LookbookPage';
+import { CartProvider } from './state/cart';
+import { OverlayProvider } from './state/overlay';
+
+export function App() {
+  return (
+    <BrowserRouter>
+      <CartProvider>
+        <OverlayProvider>
+          <Routes>
+            <Route element={<AppShell />}>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/katalog" element={<CatalogPage />} />
+              <Route path="/brand-story" element={<BrandStoryPage />} />
+              <Route path="/lookbook" element={<LookbookPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
+          </Routes>
+        </OverlayProvider>
+      </CartProvider>
+    </BrowserRouter>
+  );
+}

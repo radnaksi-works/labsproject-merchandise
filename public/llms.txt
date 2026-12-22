@@ -1,0 +1,19 @@
+# LABSPROJECT 2027 WISPERIA Merchandise
+
+Editorial streetwear storefront for LABSPROJECT 2027 Drop 01. Prices are placeholder Indonesian Rupiah figures. Checkout shows static preview instructions for Bank Transfer and mock QRIS.
+
+## Pages
+- `/` Home, asymmetric hero with 5-piece manifest, marquee, selected collection, manifesto, and visual catalog preview.
+- `/katalog` Products, 5-item grid with category and size filters, quick-add buttons, and centimeter size charts.
+- `/brand-story` Our Story, brand concept and craft details.
+- `/lookbook` Catalog, editorial campaign photo plates.
+
+## Products
+- 01 Wisperia Boxy Hoodie, Misty White, Boxy Fit, 280gsm Cotton Fleece, full embroidery.
+- 02 Wisperia Swirl Baby Tee, White, Fitted Crop, 24s Cotton Combed Biowash, plascharge print.
+- 03 Wisperia Spiral Tee, Dark Navy, Regular Fit, 24s Cotton Combed, 8-color screen print.
+- 04 Wisperia Ribbon Tee, Cream, Regular Fit, 24s Cotton Combed, 8-color screen print.
+- 05 Wisperia Bunny Ringer Baby Tee, White with Pink Trim, Fitted Crop, 24s Cotton Combed Biowash.
+
+## Social
+- Instagram at https://instagram.com/labs.project

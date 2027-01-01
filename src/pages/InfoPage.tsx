@@ -2,6 +2,7 @@ import { ChevronDown, ChevronUp, Instagram, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SeoHead } from '../components/editorial/SeoHead';
+import { TikTokIcon } from '../components/editorial/TikTokIcon';
 import { BRAND } from '../data/brand';
 import { CARE_GUIDES, FAQ_ITEMS, ORDER_STEPS } from '../data/info';
 
@@ -200,7 +201,7 @@ export function InfoPage() {
                 Connect with {BRAND.instagramHandle}
               </h2>
               <p className="max-w-xl text-sm font-light leading-relaxed text-[var(--color-ink-muted)]">
-                For LABSPROJECT 2027 merchandise updates, sizing questions, and official release dates, reach out directly through the official Instagram channel.
+                For LABSPROJECT 2027 merchandise updates, sizing questions, and official PO 1 release dates, follow our official Instagram and TikTok channels.
               </p>
             </div>
 
@@ -209,10 +210,19 @@ export function InfoPage() {
                 href={BRAND.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 border border-[#1A2C5E] bg-[#1A2C5E] px-6 py-3.5 text-xs font-medium uppercase tracking-[0.14em] text-[#FFFFFF] transition-colors hover:bg-[#FBE773] hover:text-[#1A2C5E]"
+                className="inline-flex items-center gap-2 border border-[#1A2C5E] bg-[#1A2C5E] px-5 py-3 text-xs font-medium uppercase tracking-[0.14em] text-[#FFFFFF] transition-colors hover:bg-[#FBE773] hover:text-[#1A2C5E]"
               >
                 <Instagram className="h-4 w-4" aria-hidden="true" />
                 <span>{BRAND.instagramHandle} ↗</span>
+              </a>
+              <a
+                href={BRAND.tiktokUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 border border-[#1A2C5E] bg-[#FFFFFF] px-5 py-3 text-xs font-medium uppercase tracking-[0.14em] text-[#1A2C5E] transition-colors hover:bg-[#1A2C5E] hover:text-[#FFFFFF]"
+              >
+                <TikTokIcon className="h-4 w-4" />
+                <span>{BRAND.tiktokHandle} ↗</span>
               </a>
             </div>
           </div>

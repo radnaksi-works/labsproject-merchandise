@@ -2,6 +2,7 @@ import { ArrowUpRight, Instagram } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MarqueeStrip } from '../components/editorial/MarqueeStrip';
 import { SeoHead } from '../components/editorial/SeoHead';
+import { TikTokIcon } from '../components/editorial/TikTokIcon';
 import { BRAND } from '../data/brand';
 
 const PILLARS = [
@@ -67,26 +68,35 @@ export function BrandStoryPage() {
         </div>
 
         <div className="mt-14 grid grid-cols-1 items-center gap-8 border border-[#1A2C5E] bg-[#F4F4F2] p-6 sm:p-10 md:grid-cols-12">
-          <div className="space-y-3 md:col-span-7">
+          <div className="space-y-3 md:col-span-6">
             <p className="font-mono-meta text-xs font-medium uppercase tracking-[0.16em] text-[var(--color-ink-muted)]">
               Follow the drop
             </p>
             <h2 className="text-2xl font-semibold uppercase tracking-[0.1em] text-[#1A2C5E] sm:text-3xl">
-              Updates drop first on Instagram.
+              Updates drop first on Instagram &amp; TikTok.
             </h2>
             <p className="text-sm font-light leading-relaxed text-[var(--color-ink-muted)]">
-              PO 1 launch schedules, pickup windows, and stock updates go live first on the official account.
+              PO 1 launch schedules, pickup windows, and stock updates go live first on our official channels.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3 md:col-span-5 md:justify-end">
+          <div className="flex flex-wrap gap-3 md:col-span-6 md:justify-end">
             <a
               href={BRAND.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 border border-[#1A2C5E] bg-[#FFFFFF] px-5 py-3 text-xs font-medium uppercase tracking-[0.14em] text-[#1A2C5E] transition-colors hover:bg-[#1A2C5E] hover:text-[#FFFFFF]"
+              className="inline-flex items-center gap-2 border border-[#1A2C5E] bg-[#FFFFFF] px-4 py-3 text-xs font-medium uppercase tracking-[0.14em] text-[#1A2C5E] transition-colors hover:bg-[#1A2C5E] hover:text-[#FFFFFF]"
             >
               <Instagram className="h-4 w-4" aria-hidden="true" />
               <span>{BRAND.instagramHandle} ↗</span>
+            </a>
+            <a
+              href={BRAND.tiktokUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 border border-[#1A2C5E] bg-[#FFFFFF] px-4 py-3 text-xs font-medium uppercase tracking-[0.14em] text-[#1A2C5E] transition-colors hover:bg-[#1A2C5E] hover:text-[#FFFFFF]"
+            >
+              <TikTokIcon className="h-4 w-4" />
+              <span>{BRAND.tiktokHandle} ↗</span>
             </a>
             <Link
               to="/katalog"

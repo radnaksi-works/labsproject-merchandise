@@ -1,9 +1,10 @@
-import { X } from 'lucide-react';
+import { Instagram, X } from 'lucide-react';
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { BRAND } from '../../data/brand';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { useOverlay } from '../../state/overlay';
+import { TikTokIcon } from '../editorial/TikTokIcon';
 
 const LINKS = [
   { to: '/', label: 'Home' },
@@ -41,9 +42,18 @@ export function MobileNavDrawer() {
       />
       <div className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-l border-[#1A2C5E] bg-[#FFFFFF] p-6 text-[#1A2C5E]">
         <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-4">
-          <span className="text-base font-semibold uppercase tracking-[0.22em]">
-            {BRAND.wordmark}
-          </span>
+          <div className="flex items-center gap-2.5">
+            <img
+              src={BRAND.logoSrc}
+              alt="LABSPROJECT 2027 logo"
+              width={28}
+              height={28}
+              className="h-7 w-7 shrink-0 object-contain"
+            />
+            <span className="text-base font-semibold uppercase tracking-[0.22em]">
+              {BRAND.wordmark}
+            </span>
+          </div>
           <button
             type="button"
             onClick={closeOverlay}
@@ -67,14 +77,24 @@ export function MobileNavDrawer() {
           ))}
         </nav>
 
-        <div className="mt-auto border-t border-[var(--color-border)] pt-4">
+        <div className="mt-auto flex flex-col gap-2.5 border-t border-[var(--color-border)] pt-4">
           <a
             href={BRAND.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-mono-meta text-xs font-medium uppercase tracking-[0.14em] text-[#1A2C5E] underline underline-offset-4"
+            className="font-mono-meta inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-[#1A2C5E] underline underline-offset-4"
           >
-            {BRAND.instagramHandle} ↗
+            <Instagram className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{BRAND.instagramHandle} ↗</span>
+          </a>
+          <a
+            href={BRAND.tiktokUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-mono-meta inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-[#1A2C5E] underline underline-offset-4"
+          >
+            <TikTokIcon className="h-3.5 w-3.5" />
+            <span>{BRAND.tiktokHandle} ↗</span>
           </a>
         </div>
       </div>

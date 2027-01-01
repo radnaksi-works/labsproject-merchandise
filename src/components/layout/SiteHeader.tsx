@@ -36,7 +36,14 @@ export function SiteHeader() {
       }`}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-8">
-        <Link to="/" className="flex items-center gap-3">
+        <Link to="/" className="flex items-center gap-2.5 sm:gap-3">
+          <img
+            src={BRAND.logoSrc}
+            alt="LABSPROJECT 2027 logo"
+            width={32}
+            height={32}
+            className="h-8 w-8 shrink-0 object-contain"
+          />
           <span className="text-lg font-semibold uppercase tracking-[0.22em] text-[#1A2C5E]">
             {BRAND.wordmark}
           </span>

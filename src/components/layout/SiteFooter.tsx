@@ -1,6 +1,7 @@
 import { Instagram } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BRAND } from '../../data/brand';
+import { TikTokIcon } from '../editorial/TikTokIcon';
 
 export function SiteFooter() {
   return (
@@ -9,6 +10,13 @@ export function SiteFooter() {
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
           <div className="space-y-4 sm:col-span-2 lg:col-span-4">
             <div className="flex flex-wrap items-center gap-3">
+              <img
+                src={BRAND.logoSrc}
+                alt="LABSPROJECT 2027 logo"
+                width={40}
+                height={40}
+                className="h-10 w-10 shrink-0 object-contain"
+              />
               <span className="text-2xl font-semibold uppercase tracking-[0.24em] text-[#1A2C5E]">
                 {BRAND.wordmark}
               </span>
@@ -96,6 +104,17 @@ export function SiteFooter() {
                 >
                   <Instagram className="h-4 w-4" aria-hidden="true" />
                   <span>{BRAND.instagramHandle} ↗</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={BRAND.tiktokUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 font-medium hover:underline underline-offset-4"
+                >
+                  <TikTokIcon className="h-4 w-4" />
+                  <span>{BRAND.tiktokHandle} ↗</span>
                 </a>
               </li>
             </ul>

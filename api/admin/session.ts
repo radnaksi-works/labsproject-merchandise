@@ -1,5 +1,5 @@
-import { adminJson, isAdminConfigured, verifyAdminSession } from '../_lib/adminAuth';
-import { getOrdersStorageMode } from '../_lib/ordersStore';
+import { adminJson, isAdminConfigured, verifyAdminSession } from '../_lib/adminAuth.js';
+import { getOrdersStorageMode } from '../_lib/ordersStore.js';
 
 export async function GET(request: Request): Promise<Response> {
   try {

@@ -1,4 +1,4 @@
-import { upsertOrder, type StoredOrderItem } from '../_lib/ordersStore';
+import { upsertOrder, type StoredOrderItem } from '../_lib/ordersStore.js';
 
 const CATALOG_PRICES: Record<string, { readonly name: string; readonly priceIdr: number }> = {
   'wisperia-boxy-hoodie': { name: 'Wisperia Boxy Hoodie', priceIdr: 280000 },

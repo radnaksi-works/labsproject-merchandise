@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { updateOrderStatus } from '../_lib/ordersStore';
+import { updateOrderStatus } from '../_lib/ordersStore.js';
 
 interface MidtransNotification {
   readonly order_id?: string;

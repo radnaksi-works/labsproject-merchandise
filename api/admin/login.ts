@@ -8,8 +8,8 @@ import {
   isAdminConfigured,
   recordFailedLogin,
   verifyPasscode,
-} from '../_lib/adminAuth';
-import { getOrdersStorageMode } from '../_lib/ordersStore';
+} from '../_lib/adminAuth.js';
+import { getOrdersStorageMode } from '../_lib/ordersStore.js';
 
 export async function POST(request: Request): Promise<Response> {
   try {

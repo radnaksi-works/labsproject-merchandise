@@ -187,6 +187,17 @@ function mapRowToOrder(row: SupabaseOrderRow): StoredOrder {
   };
 }
 
+function getSupabaseHeaders(serviceKey: string, extra?: Record<string, string>): Record<string, string> {
+  const headers: Record<string, string> = {
+    apikey: serviceKey,
+    ...(extra ?? {}),
+  };
+  if (serviceKey.startsWith('eyJ')) {
+    headers.Authorization = `Bearer ${serviceKey}`;
+  }
+  return headers;
+}
+
 export async function listOrders(): Promise<readonly StoredOrder[]> {
   const supa = getSupabaseConfig();
   if (!supa) {
@@ -196,10 +207,7 @@ export async function listOrders(): Promise<readonly StoredOrder[]> {
   const response = await fetch(
     `${supa.url}/rest/v1/wisperia_orders?select=*&order=created_at.desc`,
     {
-      headers: {
-        apikey: supa.serviceKey,
-        Authorization: `Bearer ${supa.serviceKey}`,
-      },
+      headers: getSupabaseHeaders(supa.serviceKey),
     },
   );
 
@@ -227,12 +235,10 @@ export async function upsertOrder(order: StoredOrder): Promise<void> {
 
   const response = await fetch(`${supa.url}/rest/v1/wisperia_orders`, {
     method: 'POST',
-    headers: {
+    headers: getSupabaseHeaders(supa.serviceKey, {
       'Content-Type': 'application/json',
-      apikey: supa.serviceKey,
-      Authorization: `Bearer ${supa.serviceKey}`,
       Prefer: 'resolution=merge-duplicates',
-    },
+    }),
     body: JSON.stringify({
       order_code: order.orderCode,
       created_at: order.createdAt,
@@ -299,12 +305,10 @@ export async function updateOrderStatus(
     `${supa.url}/rest/v1/wisperia_orders?order_code=eq.${encodeURIComponent(orderCode)}`,
     {
       method: 'PATCH',
-      headers: {
+      headers: getSupabaseHeaders(supa.serviceKey, {
         'Content-Type': 'application/json',
-        apikey: supa.serviceKey,
-        Authorization: `Bearer ${supa.serviceKey}`,
         Prefer: 'return=representation',
-      },
+      }),
       body: JSON.stringify(payload),
     },
   );

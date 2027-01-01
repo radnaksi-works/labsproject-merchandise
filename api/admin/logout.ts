@@ -1,4 +1,4 @@
-import { adminJson, assertSameOrigin, createClearSessionCookie } from '../_lib/adminAuth';
+import { adminJson, assertSameOrigin, createClearSessionCookie } from '../_lib/adminAuth.js';
 
 export async function POST(request: Request): Promise<Response> {
   try {

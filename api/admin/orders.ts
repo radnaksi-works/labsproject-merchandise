@@ -1,11 +1,11 @@
-import { adminJson, assertSameOrigin, verifyAdminSession } from '../_lib/adminAuth';
+import { adminJson, assertSameOrigin, verifyAdminSession } from '../_lib/adminAuth.js';
 import {
   getOrdersStorageMode,
   listOrders,
   updateOrderStatus,
   type OrderFulfillmentStatus,
   type OrderPaymentStatus,
-} from '../_lib/ordersStore';
+} from '../_lib/ordersStore.js';
 
 const VALID_PAYMENT_STATUSES = new Set<OrderPaymentStatus>(['paid', 'pending', 'failed']);
 const VALID_FULFILLMENT_STATUSES = new Set<OrderFulfillmentStatus>(['pending', 'picked_up']);

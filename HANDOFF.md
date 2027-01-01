@@ -1,168 +1,158 @@
 # Project Handoff: LABSPROJECT 2027 — WISPERIA MERCHANDISE Storefront
 
-## 1. Goal & Brand Identity
-Build a **free, lightweight editorial streetwear storefront** for **LABSPROJECT 2027: WISPERIA MERCHANDISE**, inspired by the layout, typography, and editorial vibe of **[peaceofshirt.store](https://peaceofshirt.store/)**.
+**Last Updated:** 2026-12-31  
+**Project Folder:** `C:\Users\Dion\.gemini\antigravity\scratch\peace-of-shirt-clone`  
+**Previous Conversation Log (optional reference):** `C:\Users\Dion\.gemini\antigravity\brain\b1ca1596-7448-4370-b0e8-c465e35345bd\.system_generated\logs\transcript.jsonl`  
+**Git Status:** Not yet initialized (consider `git init` + snapshot commit before redesign edits).
 
-- **Brand Name:** `LABSPROJECT 2027: WISPERIA MERCHANDISE`
+---
+
+## 1. Current Status (Already Built & Verified)
+The complete static editorial streetwear storefront is **already built, audited, and passing production builds**.
+
+- **Last verified build:** `npx tsc --noEmit` (exit 0) and `npm run build` (exit 0)
+  - `dist/index.html` (`2.68 kB`)
+  - `dist/assets/index-CLFHMuXg.css` (`30.38 kB`, `6.35 kB` gzipped)
+  - `dist/assets/index-BJnA7Jua.js` (`240.93 kB`, `69.67 kB` gzipped)
+- **Dev server:** Stopped during a server restart. Restart anytime with `npm run dev -- --port 5173 --strictPort`.
+- **Console / Network:** 0 console errors, 0 console warnings, 0 failed network requests verified on live Chromium across `/`, `/katalog`, `/brand-story`, and `/lookbook` at both desktop (`1280x800`) and mobile (`390x844`).
+- **Completed audits:**
+  - `/interrogate` adversarial review (fixed hover contrast collisions, WCAG contrast on `#E0488B` small labels, dialog focus trap + `Escape` restore, `mobile-nav` resize scroll-lock cleanup, `?item=` Browser Back history + invalid slug reset, `localStorage` sub-1/negative/NaN cart guards, `MockPaymentView` clipboard rejection handling, `#selected` hash scroll, `SizeChartTable` row borders, catch-all `<Navigate to="/" replace />`).
+  - `/unslop` copy cleanup (no parentheticals, mid-sentence colons, abbreviations, mixed EN/ID mid-sentence switches, or internal vendor/revision/dev strings in UI or client bundle).
+  - `/no-comments` (`comment-sicko`): 0 comments remain across all 32 files in `src/`.
+  - Pre-launch check: dynamic `<title>`, `description`, `og:*`, `twitter:*`, `canonical`, `favicon.svg`, `robots.txt`, absolute `sitemap.xml`, Schema.org JSON-LD (`WebSite` + `Organization`), skip-to-content link, `aria-pressed` toggles, and image compression (editorial JPGs reduced from `2,448 KB` to `449 KB`).
+
+---
+
+## 2. Next Task (Active Priority): BPH-Approved Redesign Direction
+**Decision from BPH (2026-12-31):**
+- **Design base:** Follow **3MONGKIS** (https://3mongkis.com/) — clean white/neutral canvas, bold sharp-cornered layout, **one signature whimsical accent band** (announcement ticker, scrolled sticky header, and footer), letting WISPERIA's colorful garment graphics lead.
+- **Typography:** Simplify from 5 fonts down to **1–2 fonts** (e.g., `Outfit` — same font 3MONGKIS uses — plus optional `IBM Plex Mono` strictly for tabular `Rp` prices, specs, and cm size charts).
+- **Content completeness:** Keep **About Us** (`/brand-story`) and add clear, dedicated info pages/sections like the references:
+  - Dedicated **Size Guide** (`/size-guide`) with all 3 silhouettes (`Boxy Fit Hoodie`, `Women Crop Fitted Baby Tee`, `Regular T-Shirt`), flat-lay measuring guide, and `1-2 cm` tolerance note (linked in header + footer + product modal).
+  - **FAQ & Care / How to Order** (either `/info` or combined cleanly into a tabbed Info page, noting clearly that checkout is currently a demo preview with no WhatsApp link).
+- **Loading-in animation (inspired by Cosmonauts `https://wearecosmonauts.com/`):**
+  - Cosmonauts uses a fixed full-screen `#preloader` (`#000` background, centered cartoon astronaut running GIF, `0.5s` `opacity` fade-out).
+  - Build a lightweight **WISPERIA equivalent** (full-screen `#1A2C5E` night-navy moonlit overlay matching `Petunjuk pengerjaan design.pdf`, animated whimsical star/moon/bunny SVG mascot echoing the PDF's star characters, ~1.2s duration with `0.5s` fade-out). Play once per session via `sessionStorage`, allow click-to-skip, and respect `prefers-reduced-motion`.
+
+### Observed Live Details of the Two Chosen References (2026-12-31)
+- **3MONGKIS (`3mongkis.com`):** Pure `#FFFFFF` canvas, `#000000`/`#1A1A1A` text, signature **butter yellow** (`#FDFD96` / `#F6F889` approx.) announcement bar, scrolled sticky header, and 4-column footer + deep crimson badges. Font: `Outfit` (`300`/`400`/`600`, wide-tracked uppercase nav/headings, `0px` corners).
+- **Cosmonauts (`wearecosmonauts.com`):** Fixed `#preloader` splash overlay fading out over `0.5s ease-in-out`. Font: `Space Mono`.
+
+### Palette Direction Note (To Confirm Before Coding)
+Adapting the 3MONGKIS structure directly to **WISPERIA's key visual (`Petunjuk pengerjaan design.pdf`)** gives two clean 1-accent options:
+1. **Butter Starlight (closest to 3MONGKIS + PDF moon yellow `#FFD250`):** `#FFFFFF` canvas, `#F4F4F2` mockup mat, `#1A2C5E` night-navy ink/borders, and `#FBE773` (from PDF palette!) for the announcement bar, scrolled header, and footer.
+2. **Periwinkle / Sky Pastel (cooler wonderland feel from PDF `#9BA6E4` / `#B3B7E1`):** `#FFFFFF` canvas, `#F4F5F8` mockup mat, `#1A2C5E` ink, and `#B3B7E1` pastel periwinkle band for ticker/footer.
+*(Keep contrast >= 4.5:1 for normal text — dark `#1A2C5E` ink on `#FBE773` or `#B3B7E1` clears WCAG AA comfortably!)*
+
+### Verified Reference Directions (Probed Live on 2026-12-23)
+
+**A. Dark / Cosmic Minimal** *(closest to the dark-navy moonlit key visual PDF)*
+- **Cosmonauts Spacewear** — https://wearecosmonauts.com/ (`#121212`, `#FFFFFF`, `#000000` + `#CAFB55` lime & `#9A7CD9` lilac · `Space Mono`)
+- **Ageless Galaxy (AGLXY)** — https://aglxy.com/ (`#000000` + `#EE5A24` orange · `Montserrat`, `Roboto Mono`)
+- **Sincerely Take Care** — https://www.sincerelytake.care/ (`#000000`, `#080808`, `#5F6360` · Wix Stores build, `Madefor` · video + marquee)
+
+**B. Cool Grey / White + 1 Sharp Accent** *(modern Jakarta streetwear)*
+- **Devá States** — https://www.devastat.es/ (`#E5E5E5`, `#FFFFFF`, `#212121` + `#0437F2` cobalt, `#FB8077` coral, `#DE3939` red · marquee)
+- **Rawtype Riot** — https://rawtyperiot.co/ (`#121212`, `#FFFFFF`, `#F8F8F8`, `#E8E8E8` + `#DD1D1D` red · `Open Sans`)
+- **Zodiac Jakarta** — https://zodiacjakarta.com/ (`#FFFFFF`, `#000000`, `#F6F6F6`, `#404040` + `#DE4C39` vermilion · `Helvetica Neue`)
+- **ORBITGear** — https://www.orbitgear.net/ (`#FFFFFF`, `#F1F1F1`, `#363636`, `#000000` + `#FD9A23` amber)
+- **Untold** — https://untold.co.id/ (`#151515`, `#FFFFFF`, `#EAEAEA`, `#182B43` slate navy + `#DB4141` red · `Open Sans`, `Figtree`)
+
+**C. Clean Gallery / Monochrome** *(keeps UI neutral so colorful prints & embroidery lead)*
+- **K.A.L.A Studio** — https://wearekalastudio.com/ (`#F0EEEB` warm stone, `#FFFFFF`, `#383838`, `#9E9E9E` + `#BF3333` crimson)
+- **Sonderlab** — https://sonderlab.co/ (`#000000`, `#FFFFFF`, `#F5F5F5`, `#E4E4E4` · video hero)
+- **Masshiro & Co.** — https://www.masshiroandco.com/ (`#000000`, `#FFFFFF` · `Karla` · video + marquee)
+- **Studio Moral** — https://www.studiomoral.com/ (`#0B0B0B`, `#FFFFFF`, `#E7EAEC`, `#9CA3AF` · `Inter`, `Albert Sans` · marquee)
+- **Sepatu Compass** — https://sepatucompass.com/ (stripped-back archival + marquee)
+- **Aesthetic Pleasure** — https://aestheticpleasure.co/ (minimal monochrome · `Arimo` · video hero)
+- **Argyle & Oxford** — https://www.argyleandoxford.com/ (`#171717`, `#FFFFFF`, `#E7EAEC` · `Ubuntu` · marquee)
+- **BYO** — https://b-yo.com/ (theme `#000000`)
+
+**D. Light & Playful** *(fits whimsical baby tee prints)*
+- **3MONGKIS** — https://3mongkis.com/ (`#FFFFFF`, `#F7F7F7` + `#FDFD96` butter yellow · `Outfit`)
+
+*Additional live references probed:* `dominatebrigade.com`, `humblezing.com`, `shopthanksinsomnia.com`, `wessentiels.com`, `thegoodsdept.com`.  
+*Skipped/gated during probe:* `public-culture.com` (parked Hostinger page), `thebluesville.com` (music site, not denim brand), `televisistarcatalog.com` & `potmeetspopdenim.com` (Shopify password gates), `maternaldisaster.com` (bot check), `paradiseyouthclub.com` (SSL error), `shopatvelvet.com` (403), `tangan.co` (timeout).
+
+**Key takeaway for the redesign:** Almost every Brightspot/USS site runs a **2-tone neutral base + 0 or 1 sharp accent** and **1–2 font families** (e.g., `Space Mono`, `Montserrat` + `Roboto Mono`, `Inter`, `Karla`, `Outfit`), letting the garment graphics carry the color.
+
+*(Also note: if switching from Warm Cream to a pure dark `#121212` background, keep the garment mockup mats slightly lifted or framed carefully because 4 of the 5 product PNGs are white/misty white/cream and `spiral-tee-*.png` is dark navy.)*
+
+---
+
+## 3. Source Files & Brand Identity
+- **Brand Name:** `LABSPROJECT 2027 WISPERIA Merchandise`
 - **Tagline:** *Where reality fades and imagination takes its place, a whimsical wonderland awaits in LABSPROJECT 2027.*
 - **Instagram:** `https://instagram.com/labs.project` (`@labs.project`)
-- **Language & Currency:** Indonesian Rupiah (`Rp` / IDR) with a mixed **EN/ID editorial tone** matching `peaceofshirt.store`.
-- **Budget & Hosting:** **$0 to host and test**. Primary target is **Vercel** (free tier, HTTPS subdomain, `vercel.json` SPA fallback), keeping the built `dist/` folder portable for **Hostinger `public_html`** later if needed.
+- **Language & Currency:** Indonesian Rupiah (`Rp` / IDR).
+- **Hosting:** `$0` free tier. Primary target is **Vercel** (`vercel.json` SPA rewrite to `/index.html`); `dist/` stays portable for Hostinger `public_html`.
+- **Source PDFs:**
+  - Key visual & color guide: `C:\Users\Dion\Downloads\Petunjuk pengerjaan design.pdf` (7 pages: moon concept, pastel chalk style, `#1A2C5E` dark navy + pastel swatches, ibisPaint/Procreate brush QRs).
+  - Garment mockups & vendor size charts: `C:\Users\Dion\Downloads\penwaran harga merch labschool dec 2026.pdf` (3 pages, Saturasi Wearhouse sheets).
 
 ---
 
-## 2. Reference Site & Typography
-Inspected from **`https://peaceofshirt.store/`**:
-- **Layout style:** Bold editorial streetwear aesthetic with high-contrast serif/sans pairing, dot-grid backgrounds (`.dots`), corner stamp badge (`↗`), vertical edge labels over hero photography, and an infinite horizontal marquee ticker.
-- **Typography (Locked — Google Fonts, keep all 5 matching the reference):**
-  - `Barlow Semi Condensed` — display / condensed headings
-  - `Manrope` — body / UI sans
-  - `IBM Plex Mono` — eyebrows, metadata, tags, size chart labels
-  - `Space Grotesk` — geometric headings / wordmark
-  - `Instrument Serif` — editorial italic/serif contrast phrases
+## 4. Architecture & File Inventory
+- **Tech Stack:** React 18 + Vite 6 + TypeScript (`strict: true`, `noUncheckedIndexedAccess: true`) + Tailwind CSS v4 (`@tailwindcss/vite`) + `react-router-dom` v6 + `lucide-react`.
+- **Current Layout:** Approved Direction B (asymmetric split hero with interactive 5-piece Live Drop Manifest + 2-column flagship hoodie shelf in `#selected`).
+- **Routes (keep paths & nav labels):**
+  - `/` (`HomePage.tsx`): Hero + manifest, marquee, `#selected`, manifesto, lookbook preview.
+  - `/katalog` (`CatalogPage.tsx`, nav label `Products`): Category & size filters, 5-item grid.
+  - `/brand-story` (`BrandStoryPage.tsx`, nav label `Our Story`): Concept and craft pillars.
+  - `/lookbook` (`LookbookPage.tsx`, nav label `Catalog`): Balanced 3-up portrait row (`PLATE 01–03`) + full-width `PLATE 04`.
+  - `*`: `<Navigate to="/" replace />`.
+- **Core Files:**
+  - `index.html`, `vite.config.ts`, `tsconfig.json`, `vercel.json`, `package.json`
+  - `public/`: `favicon.svg`, `llms.txt`, `robots.txt`, `sitemap.xml`
+  - `public/images/products/` (8 cleaned transparent RGBA PNGs, anti-aliased edges):
+    - `boxy-hoodie-front.png`, `boxy-hoodie-back.png`
+    - `swirl-baby-tee-front.png`
+    - `spiral-tee-front.png`, `spiral-tee-back.png`
+    - `ribbon-tee-front.png`, `ribbon-tee-back.png`
+    - `bunny-ringer-baby-tee-front.png`
+  - `public/images/editorial/` (4 compressed progressive JPEGs, ~449 KB total):
+    - `hero-campaign.jpg` (`1344x756`, `126.3 KB`)
+    - `lookbook-01.jpg` (`864x1152`, `90.2 KB`)
+    - `lookbook-02.jpg` (`864x1152`, `81.1 KB`)
+    - `lookbook-03.jpg` (`864x1152`, `151.4 KB`)
+  - `src/styles/tokens.css` (current design tokens, `.dots`, `.dots-mat`, `.vertical-label`, marquee CSS)
+  - `src/types/`: `catalog.ts` (branded `IdrAmount`, discriminated `SizeChart`, non-empty tuples), `cart.ts`, `overlay.ts`
+  - `src/data/`: `products.ts` (single source of truth; `FLAGSHIP_PRODUCT`, `CORE_PRODUCTS`, `PRODUCTS`, `PRODUCT_BY_SLUG`), `sizeCharts.ts`, `lookbook.ts`, `brand.ts`
+  - `src/lib/`: `currency.ts`, `cartStorage.ts` (`localStorage` runtime validator), `filters.ts`
+  - `src/hooks/`: `useDialogFocus.ts` (shared focus trap + restore for all 3 dialogs)
+  - `src/state/`: `cart.tsx` (reducer + `localStorage` persistence), `overlay.tsx` (single `ActiveOverlay` union synced to `?item=`, resize + route cleanup)
+  - `src/components/layout/`: `AppShell.tsx`, `SiteHeader.tsx`, `SiteFooter.tsx`, `MobileNavDrawer.tsx`
+  - `src/components/commerce/`: `ProductCard.tsx`, `ProductDetailModal.tsx`, `SizeChartTable.tsx`, `CartDrawer.tsx`, `MockPaymentView.tsx`
+  - `src/components/editorial/`: `MarqueeStrip.tsx`, `CornerStamp.tsx`, `SeoHead.tsx`
 
 ---
 
-## 3. Locked Visual Design System & Palette
-Derived from **[Petunjuk pengerjaan design.pdf](file:///c:/Users/Dion/Downloads/Petunjuk%20pengerjaan%20design.pdf)** (used as the key visual, color palette, and garment spec source):
+## 5. Locked Product Catalog & Pricing Rules
+**Editable placeholder retail prices** live in `src/data/products.ts` (flat across all sizes). **Never re-add vendor HPP/COGS (`internalVendorHppIdr`) to client code or UI**, and **never include WhatsApp checkout links**.
 
-| Role | Color Name | Hex | Usage |
-| --- | --- | --- | --- |
-| Background / Surface | Warm Cream | `#F7F4EE` | Primary page canvas, cards, editorial sections |
-| Primary Ink / Text | Midnight Navy | `#18223A` | Headings, body text, borders, stamp/badge outlines |
-| Accent 1 | Cobalt | `#2458D6` | `Instrument Serif` contrast highlights, stamps, tags, size chart accents |
-| Accent 2 | Whimsical Magenta / Coral | `#E0488B` | Infinite marquee strip, primary CTAs, active filter states |
+| # | Name | Category | Color & Fit | Fabric & Craft | Sizes | Retail Price (Placeholder) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 01 | Wisperia Boxy Hoodie | Hoodie | Misty White · Boxy Fit | 280gsm Cotton Fleece, full embroidery (wordmark centered on top of hood) | `S–2XL` | `Rp 349.000` |
+| 02 | Wisperia Swirl Baby Tee | Baby Tee | White · Fitted Crop | 24s Cotton Combed Biowash, soft-hand plascharge print | `S–XL` | `Rp 139.000` |
+| 03 | Wisperia Spiral Tee | T-Shirt | Dark Navy · Regular Fit | 24s Cotton Combed, 8-color screen print (back-led on cards) | `XS–3XL` | `Rp 159.000` |
+| 04 | Wisperia Ribbon Tee | T-Shirt | Cream · Regular Fit | 24s Cotton Combed, 8-color screen print (back-led on cards) | `XS–3XL` | `Rp 159.000` |
+| 05 | Wisperia Bunny Ringer Baby Tee | Baby Tee | White with Pink Trim · Fitted Crop | 24s Cotton Combed Biowash, front chest print | `S–XL` | `Rp 139.000` |
 
-### Visual Assets Strategy (Locked)
-- **Product cards & `/katalog`:** Extract the actual mockup imagery from `Petunjuk pengerjaan design.pdf` into local assets (e.g. `src/assets/products/` or `public/images/products/`) for accurate representation of each garment.
-- **Hero, campaign & `/lookbook`:** Generate cohesive editorial streetwear visuals matching the **WISPERIA** palette and whimsical wonderland theme, stored locally in-repo.
+*(For actual production orders only — not UI: confirm Saturasi Wearhouse hoodie quote math, as PDF lists `180k + 10k + 30k` but prints `Total: 210k` instead of `220k`, and note `Size > XL` vendor surcharge.)*
 
----
-
-## 4. Locked Tech Stack & Hosting
-- **Framework:** React + Vite + TypeScript
-- **Routing:** `react-router-dom`
-- **Styling:** Tailwind CSS + custom utilities for marquee animation, dot-grid background (`.dots`), and editorial stamp badge
-- **Icons:** `lucide-react`
-- **State / Cart:** React Context + `localStorage` persistence
-- **Product Data:** Local typed module (`src/data/products.ts`) containing all 5 PDF garments, metadata, and cm size charts (*future upgrade path: Google Sheets JSON or Supabase free tier*)
-- **Checkout Flow (Locked — Static Mock Only):**
-  - Cart drawer displays items, thumbnails, sizes, quantities, and subtotal in `Rp`.
-  - Checkout ends on a **static mock Bank Transfer & QRIS payment instructions screen only** (**no WhatsApp** order link).
-  - Clearly label dummy test payment details (e.g., `DEMO / TEST ORDER` banner, dummy BCA account number, and generated mock QRIS card).
-- **Deployment Config:**
-  - Primary: **Vercel** (`vercel.json` with SPA fallback rewrite to `/index.html` for `/katalog`, `/brand-story`, `/lookbook`).
-  - Portability: `npm run build` outputs a clean static `dist/` folder that can also be uploaded directly to Hostinger `public_html` (with an optional `.htaccess` rewrite later if moved).
+### Size Charts (cm, tolerance `1-2 cm`, in `src/data/sizeCharts.ts`)
+- **Boxy Fit Hoodie:** `S` 60×62 · `M` 62×64 · `L` 64×66 · `XL` 66×68 · `2XL` 68×70
+- **Women Crop Fitted Baby Tee:** `S` 40×50 (sleeve 11) · `M` 42×52 (12) · `L` 44×54 (13) · `XL` 46×56 (14)
+- **Regular T-Shirt:** `XS` 45×62 · `S` 47×65 · `M` 50×68 · `L` 53×71 · `XL` 56×74 · `2XL` 59×76 · `3XL` 62×80
 
 ---
 
-## 5. Routes & Page Scope
-Keep the original handoff route paths with **English navigation labels**:
-
-| Route | Nav Label | Purpose |
-| --- | --- | --- |
-| `/` | *(wordmark)* | Landing page: Hero, Marquee, Selected Collection (`#selected`), Manifesto, Lookbook Preview |
-| `/katalog` | `Products` | Full 5-item catalog grid with category & size filters, quick-add on cards, and product detail modal w/ cm size charts |
-| `/brand-story` | `Our Story` | Editorial brand story, WISPERIA concept, and values |
-| `/lookbook` | `Catalog` | Visual journal / campaign photo gallery |
-
----
-
-## 6. Locked Product Catalog (from `Petunjuk pengerjaan design.pdf`)
-**Note on pricing:** The PDF lists *vendor production costs (HPP)* for `QTY 50–100 pcs / artikel` (Saturasi Wearhouse). The storefront uses **editable placeholder retail prices** in `src/data/products.ts` until final selling prices are confirmed.
-
-| # | Working Name | Category | Color & Fit | Fabric & Construction | Artwork Notes | Sizes | Placeholder Retail Price | PDF Vendor HPP Ref |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | **Wisperia Boxy Hoodie** | Hoodie | Misty White · Boxy Fit | 280gsm Cotton Fleece, **full embroidery (*bordir*)** incl. sleeves | **Revision note:** *"Wisperia"* text moved to top of hood | `S`, `M`, `L`, `XL`, `2XL` | `Rp 349.000` | `Rp 210.000`\* |
-| 2 | **Wisperia Swirl Baby Tee** | Baby Tee | White · Fitted Crop | 24s Cotton Combed Biowash, plascharge screen print | Whimsical swirl/portal motif (front) | `S`, `M`, `L`, `XL` | `Rp 139.000` | `Rp 80.000` |
-| 3 | **Wisperia Spiral Tee** | T-Shirt | Dark Navy · Regular Fit | 24s Cotton Combed (opt. 20s), 8-color screen print | Cosmic spiral & stars motif (front chest + back) | `XS`, `S`, `M`, `L`, `XL`, `2XL`, `3XL` | `Rp 159.000` | `Rp 88.000` |
-| 4 | **Wisperia Ribbon Tee** | T-Shirt | Cream · Regular Fit | 24s Cotton Combed (opt. 20s), 8-color screen print | Dragon/ribbon & stars motif (front chest + back) | `XS`, `S`, `M`, `L`, `XL`, `2XL`, `3XL` | `Rp 159.000` | `Rp 88.000` |
-| 5 | **Wisperia Bunny Ringer Baby Tee** | Baby Tee | White w/ Pink Trim · Fitted Crop | 24s Cotton Combed Biowash, front chest print | Whimsical bunny motif (front) | `S`, `M`, `L`, `XL` | `Rp 139.000` | `Rp 80.000` |
-
-*\*PDF lists Hoodie base `Rp 180.000` + Boxy fit `10k` + Sleeve embroidery 2 pts `30k` and prints `Total : 210k` (double-check vendor math `220k` when placing actual production order).*
-
-### Size Charts to Display Inside Product Detail Modal
-Source: Saturasi Wearhouse sheets inside `Petunjuk pengerjaan design.pdf`. Measurement tolerance: **1–2 cm**.
-
-**Boxy Fit Hoodie (cm)**
-| Size | Width | Length |
-| --- | --- | --- |
-| S | 60 | 62 |
-| M | 62 | 64 |
-| L | 64 | 66 |
-| XL | 66 | 68 |
-| 2XL | 68 | 70 |
-
-**Women Crop Fitted / Baby Tee (cm)**
-| Size | Width | Length | Sleeve |
-| --- | --- | --- | --- |
-| S | 40 | 50 | 11 |
-| M | 42 | 52 | 12 |
-| L | 44 | 54 | 13 |
-| XL | 46 | 56 | 14 |
-
-**Regular T-Shirt (cm)**
-| Size | Width | Length |
-| --- | --- | --- |
-| XS | 45 | 62 |
-| S | 47 | 65 |
-| M | 50 | 68 |
-| L | 53 | 71 |
-| XL | 56 | 74 |
-| 2XL | 59 | 76 |
-| 3XL | 62 | 80 |
-
----
-
-## 7. Component & Section Checklist
-
-### Global Shell
-- **Header (`SiteHeader`):**
-  - Wordmark link (`/` — `LABSPROJECT ↗` or `WISPERIA ↗` with edition meta)
-  - Desktop nav: `Products` (`/katalog`), `Our Story` (`/brand-story`), `Catalog` (`/lookbook`)
-  - Right CTA link: `Browse the collection ↗` (`/katalog`)
-  - Cart icon button with live item count badge (opens drawer)
-  - Accessible mobile menu toggle (slide-down/drawer nav)
-- **Footer (`SiteFooter`):**
-  - Wordmark, tagline, Instagram link (`https://instagram.com/labs.project`, `target="_blank" rel="noopener noreferrer"`), copyright, IDR (`Rp`) note
-- **Cart Drawer (`CartDrawer`):**
-  - Accessible modal drawer (`role="dialog"`, `aria-modal="true"`, Escape & backdrop click to close)
-  - Empty state, item list (thumbnail, title, size, quantity +/-, remove), subtotal
-  - Checkout step: **static mock Bank Transfer & QRIS** payment instructions screen with clear `DEMO / TEST ORDER` notice
-- **Product Detail Modal / Slide-Over (`ProductDetailModal`):**
-  - Triggered from product cards on `/` and `/katalog`
-  - Mockup image preview, garment specs (fit, fabric, print/embroidery method, colorway), size selector, Add to Cart button
-  - Tabbed or collapsible **Size Chart (cm)** table matching the product's silhouette (Boxy Hoodie / Women Crop Fitted / Regular Tee)
-
-### Home Page (`/`) Sections
-1. **Hero:** Edition metadata row (`LABSPROJECT 2027` / `WISPERIA EDITION`), large display headline + serif contrast tagline, full-width visual frame with `.dots` background, generated campaign image, vertical edge label, tag pill, footnote, corner stamp badge (`↗`), bottom row with pull quote, primary CTA (`View Collection ↗`), secondary link (`Read Brand Story ↗`), scroll anchor (`#selected`).
-2. **Marquee Banner:** Full-bleed Whimsical Magenta (`#E0488B`) strip with seamless infinite horizontal text loop.
-3. **Selected Collection (`#selected`):** Eyebrow + heading + `See full collection ↗` link, responsive grid showcasing the 5 WISPERIA pieces with quick-add & click-to-open detail modal, quiet note on `Rp` pricing & test build status.
-4. **Manifesto:** Dotted background section with eyebrow, large mixed sans/serif/accent headline, 2 short paragraphs capturing the *"whimsical wonderland"* theme, `Know our story ↗` link, bottom values strip (`✦ imagination · craft · wonderland ✦`).
-5. **Lookbook Preview:** 2-column split — generated campaign visual left (dot grid), editorial copy + `Open visual catalog ↗` button right.
-
-### SEO & Metadata
-- Page `<title>` & meta description per route
-- Open Graph & Twitter Card tags
-- Schema.org JSON-LD (`WebSite`, `Organization`)
-- Basic `sitemap.xml` and `llms.txt` in `public/`
-
----
-
-## 8. Out of Scope for Test Version
-- WhatsApp order forwarding / checkout link
-- Real payment gateway integration (Midtrans / Xendit)
-- User authentication / accounts / order history database
-- Admin dashboard / CMS
-- Paid custom domain purchase (use free Vercel preview URL first)
-
----
-
-## 9. Acceptance Criteria (Done When...)
-- [ ] All 4 routes (`/`, `/katalog`, `/brand-story`, `/lookbook`) render cleanly on mobile and desktop with zero console errors.
-- [ ] Color palette matches `#F7F4EE`, `#18223A`, `#2458D6`, `#E0488B` and all 5 Google Fonts load properly.
-- [ ] All 5 garments from `Petunjuk pengerjaan design.pdf` appear with extracted mockup images, editable placeholder retail prices (`Rp`), category/size filters on `/katalog`, quick-add on cards, and full cm size charts inside the product detail modal.
-- [ ] Cart drawer persists across refreshes (`localStorage`), supports quantity changes/removal, and completes the **static mock Bank Transfer & QRIS** checkout screen (no WhatsApp).
-- [ ] Generated hero/campaign/lookbook visuals live locally in-repo and match the WISPERIA editorial vibe.
-- [ ] Marquee animation, dot-grid textures, corner stamp, and mobile nav all work properly.
-- [ ] `vercel.json` SPA fallback rewrite is included and `npm run build` succeeds with a clean static `dist/` bundle ready for Vercel (or Hostinger `public_html`).
+## 6. Hard Guardrails for Next Session
+- **No WhatsApp checkout link** anywhere (keep static `DEMO / TEST ORDER` Bank Transfer & Mock QRIS screen).
+- **No vendor HPP / cost data** (`Saturasi Wearhouse`, `210k`, etc.) shipped in client code or visible copy.
+- **No React 18 warnings:** Do not pass `fetchPriority` camelCase prop on `<img>` while on React 18.
+- **Avoid inline `style` color/background overrides** on elements that use Tailwind `:hover` color inversion utilities (inline styles beat `:hover` and cause invisible `1:1` buttons).
+- **Verify contrast** (WCAG AA `>= 4.5:1` for normal text, `>= 3.0:1` for large bold display text) whenever changing palette hexes.
+- **Keep `src/` clean:** zero unnecessary comments, zero `!` non-null assertions, strict TypeScript (`npm run typecheck` + `npm run build`), and re-verify in browser at `1280x800` and `390x844`.
+- **Windows shell note:** PowerShell 5.1 (use `;` instead of `&&` / `||`). Python path if re-processing images: `C:\Users\Dion\AppData\Local\Python\pythoncore-3.14-64\python.exe`.

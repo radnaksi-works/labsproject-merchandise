@@ -1,17 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --color-canvas: #f7f4ee;
-  --color-canvas-alt: #efece4;
-  --color-mockup-mat: #efece4;
-  --color-ink: #18223a;
-  --color-ink-muted: #4c5670;
-  --color-border: rgba(24, 34, 58, 0.22);
-  --color-border-strong: #18223a;
-  --color-accent-cobalt: #2458d6;
-  --color-accent-magenta: #e0488b;
-  --color-dot-light: rgba(24, 34, 58, 0.18);
-  --color-dot-mat: rgba(24, 34, 58, 0.14);
+  --color-canvas: #ffffff;
+  --color-canvas-alt: #f4f4f2;
+  --color-mockup-mat: #f4f4f2;
+  --color-ink: #1a2c5e;
+  --color-ink-muted: #4a587a;
+  --color-border: rgba(26, 44, 94, 0.16);
+  --color-border-strong: #1a2c5e;
+  --color-signature: #fbe773;
+  --color-signature-deep: #ffd250;
+  --color-night-glow: #46559a;
+  --color-periwinkle: #b3b7e1;
+  --color-blush: #ff7d9b;
 }
 
 @layer base {
@@ -25,43 +26,20 @@
     margin: 0;
     background-color: var(--color-canvas);
     color: var(--color-ink);
-    font-family: "Manrope", system-ui, -apple-system, sans-serif;
+    font-family: "Outfit", system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
 
   ::selection {
-    background-color: var(--color-accent-magenta);
+    background-color: var(--color-signature);
     color: var(--color-ink);
   }
 }
 
-.font-display {
-  font-family: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
-}
-
-.font-serif-editorial {
-  font-family: "Instrument Serif", Georgia, serif;
-}
-
-.font-grotesk {
-  font-family: "Space Grotesk", "Manrope", sans-serif;
-}
-
 .font-mono-meta {
   font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
-}
-
-.dots {
-  background-color: var(--color-canvas);
-  background-image: radial-gradient(var(--color-dot-light) 1px, transparent 1px);
-  background-size: 16px 16px;
-}
-
-.dots-mat {
-  background-color: var(--color-mockup-mat);
-  background-image: radial-gradient(var(--color-dot-mat) 1px, transparent 1px);
-  background-size: 14px 14px;
+  font-variant-numeric: tabular-nums;
 }
 
 .vertical-label {
@@ -81,15 +59,30 @@
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: wisperia-marquee 26s linear infinite;
+  animation: wisperia-marquee 28s linear infinite;
 }
 
 .marquee-track:hover {
   animation-play-state: paused;
 }
 
+@keyframes wisperia-loader-bar {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.preloader-progress-bar {
+  transform-origin: left center;
+  animation: wisperia-loader-bar 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track {
+  .marquee-track,
+  .preloader-progress-bar {
     animation: none;
   }
 

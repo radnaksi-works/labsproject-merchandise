@@ -32,25 +32,16 @@ export function CartDrawer() {
       tabIndex={-1}
     >
       <div
-        className="absolute inset-0 bg-[#18223A]/50"
+        className="absolute inset-0 bg-[#1A2C5E]/50"
         onClick={closeOverlay}
         aria-hidden="true"
       />
 
-      <div
-        className="relative z-10 flex h-full w-full max-w-md flex-col border-l"
-        style={{
-          backgroundColor: 'var(--color-canvas)',
-          borderColor: 'var(--color-border-strong)',
-        }}
-      >
-        <div
-          className="flex items-center justify-between border-b px-5 py-4"
-          style={{ borderColor: 'var(--color-border-strong)' }}
-        >
+      <div className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[#1A2C5E] bg-[#FFFFFF] text-[#1A2C5E]">
+        <div className="flex items-center justify-between border-b border-[#1A2C5E] bg-[#FBE773] px-5 py-4">
           <div className="flex items-center gap-2">
-            <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-            <h2 className="font-mono-meta text-xs font-semibold uppercase tracking-[0.12em]">
+            <ShoppingBag className="h-4 w-4 text-[#1A2C5E]" aria-hidden="true" />
+            <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#1A2C5E]">
               {state.checkout.step === 'mock-payment'
                 ? 'Demo Checkout'
                 : `Your Bag (${totalCount})`}
@@ -59,7 +50,7 @@ export function CartDrawer() {
           <button
             type="button"
             onClick={closeOverlay}
-            className="inline-flex h-8 w-8 items-center justify-center border border-[var(--color-border-strong)] bg-[var(--color-canvas)] text-[var(--color-ink)] hover:bg-[var(--color-ink)] hover:text-[var(--color-canvas)]"
+            className="inline-flex h-8 w-8 items-center justify-center border border-[#1A2C5E] bg-[#FFFFFF] text-[#1A2C5E] transition-colors hover:bg-[#1A2C5E] hover:text-[#FFFFFF]"
             aria-label="Close bag"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -73,27 +64,24 @@ export function CartDrawer() {
             totalIdr={state.checkout.totalIdr}
           />
         ) : state.lines.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-            <p className="font-serif-editorial text-3xl italic" style={{ color: 'var(--color-accent-cobalt)' }}>
+          <div className="flex flex-1 flex-col items-center justify-center gap-5 p-8 text-center">
+            <p className="text-xl font-semibold uppercase tracking-[0.1em] text-[#1A2C5E]">
               Your bag is empty.
             </p>
-            <p className="max-w-xs text-sm" style={{ color: 'var(--color-ink-muted)' }}>
+            <p className="max-w-xs text-sm font-light leading-relaxed text-[var(--color-ink-muted)]">
               Pick a size on any WISPERIA garment to add it here. Your bag stays saved in this browser.
             </p>
             <Link
               to="/katalog"
               onClick={closeOverlay}
-              className="font-display border border-[var(--color-border-strong)] bg-[var(--color-accent-magenta)] px-6 py-3 text-xl font-bold uppercase tracking-wider text-[var(--color-ink)]"
+              className="border border-[#1A2C5E] bg-[#1A2C5E] px-6 py-3.5 text-xs font-medium uppercase tracking-[0.16em] text-[#FFFFFF] transition-colors hover:bg-[#FBE773] hover:text-[#1A2C5E]"
             >
               Browse Products ↗
             </Link>
           </div>
         ) : (
           <>
-            <ul
-              className="flex-1 divide-y overflow-y-auto px-5"
-              style={{ borderColor: 'var(--color-border)' }}
-            >
+            <ul className="flex-1 divide-y divide-[var(--color-border)] overflow-y-auto px-5">
               {state.lines.map((line) => {
                 const product = PRODUCT_BY_SLUG[line.productSlug];
                 const thumb = product.images[0];
@@ -101,34 +89,30 @@ export function CartDrawer() {
                 return (
                   <li
                     key={`${line.productSlug}-${line.size}`}
-                    className="flex gap-3 py-4"
-                    style={{ borderColor: 'var(--color-border)' }}
+                    className="flex gap-3.5 py-4"
                   >
-                    <div
-                      className="dots-mat flex h-20 w-20 shrink-0 items-center justify-center border p-1.5"
-                      style={{ borderColor: 'var(--color-border)' }}
-                    >
+                    <div className="flex h-20 w-20 shrink-0 items-center justify-center border border-[var(--color-border)] bg-[#F4F4F2] p-2">
                       <img
                         src={thumb.src}
                         alt={thumb.alt}
-                        className="max-h-full w-full object-contain drop-shadow-[0_1px_4px_rgba(24,34,58,0.12)]"
+                        className="max-h-full w-full object-contain drop-shadow-[0_2px_6px_rgba(26,44,94,0.12)]"
                       />
                     </div>
 
                     <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <h3 className="font-grotesk truncate text-sm font-semibold">
+                          <h3 className="truncate text-sm font-semibold uppercase tracking-[0.04em] text-[#1A2C5E]">
                             {product.name}
                           </h3>
-                          <p className="font-mono-meta text-xs" style={{ color: 'var(--color-ink-muted)' }}>
+                          <p className="font-mono-meta text-xs text-[var(--color-ink-muted)]">
                             Size {line.size} · {formatIdr(product.retailPriceIdr)}
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => removeItem(line.productSlug, line.size)}
-                          className="p-1 opacity-60 hover:opacity-100"
+                          className="p-1 text-[#1A2C5E]/60 transition-colors hover:text-[#1A2C5E]"
                           aria-label={`Remove ${product.name} size ${line.size}`}
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -136,18 +120,18 @@ export function CartDrawer() {
                       </div>
 
                       <div className="flex items-center justify-between">
-                        <div className="inline-flex items-center border" style={{ borderColor: 'var(--color-border-strong)' }}>
+                        <div className="inline-flex items-center border border-[#1A2C5E]">
                           <button
                             type="button"
                             onClick={() =>
                               updateQty(line.productSlug, line.size, line.quantity - 1)
                             }
-                            className="p-1.5 hover:bg-[var(--color-canvas-alt)]"
+                            className="bg-[#FFFFFF] p-1.5 text-[#1A2C5E] transition-colors hover:bg-[#F4F4F2]"
                             aria-label="Decrease quantity"
                           >
                             <Minus className="h-3 w-3" aria-hidden="true" />
                           </button>
-                          <span className="font-mono-meta min-w-[2rem] text-center text-xs font-semibold tabular-nums">
+                          <span className="font-mono-meta min-w-[2rem] text-center text-xs font-semibold text-[#1A2C5E]">
                             {line.quantity}
                           </span>
                           <button
@@ -155,13 +139,13 @@ export function CartDrawer() {
                             onClick={() =>
                               updateQty(line.productSlug, line.size, line.quantity + 1)
                             }
-                            className="p-1.5 hover:bg-[var(--color-canvas-alt)]"
+                            className="bg-[#FFFFFF] p-1.5 text-[#1A2C5E] transition-colors hover:bg-[#F4F4F2]"
                             aria-label="Increase quantity"
                           >
                             <Plus className="h-3 w-3" aria-hidden="true" />
                           </button>
                         </div>
-                        <span className="font-mono-meta text-xs font-semibold tabular-nums">
+                        <span className="font-mono-meta text-xs font-semibold text-[#1A2C5E]">
                           {formatIdr(lineTotal)}
                         </span>
                       </div>
@@ -171,26 +155,22 @@ export function CartDrawer() {
               })}
             </ul>
 
-            <div
-              className="space-y-3 border-t p-5"
-              style={{
-                borderColor: 'var(--color-border-strong)',
-                backgroundColor: 'var(--color-canvas-alt)',
-              }}
-            >
+            <div className="space-y-3 border-t border-[#1A2C5E] bg-[#F4F4F2] p-5">
               <div className="flex items-baseline justify-between">
-                <span className="font-mono-meta text-xs uppercase tracking-wider">Subtotal</span>
-                <span className="font-mono-meta text-xl font-bold tabular-nums">
+                <span className="font-mono-meta text-xs uppercase tracking-[0.14em] text-[#1A2C5E]">
+                  Subtotal
+                </span>
+                <span className="font-mono-meta text-xl font-semibold text-[#1A2C5E]">
                   {formatIdr(subtotalIdr)}
                 </span>
               </div>
-              <p className="text-xs" style={{ color: 'var(--color-ink-muted)' }}>
+              <p className="text-xs font-light text-[var(--color-ink-muted)]">
                 Static preview checkout with Bank Transfer and mock QRIS instructions.
               </p>
               <button
                 type="button"
                 onClick={startMockCheckout}
-                className="font-display w-full border border-[var(--color-border-strong)] bg-[var(--color-accent-magenta)] py-3.5 text-xl font-bold uppercase tracking-wider text-[var(--color-ink)] transition-opacity hover:opacity-90"
+                className="w-full border border-[#1A2C5E] bg-[#1A2C5E] py-3.5 text-xs font-medium uppercase tracking-[0.16em] text-[#FFFFFF] transition-colors hover:bg-[#FBE773] hover:text-[#1A2C5E]"
               >
                 Proceed to Demo Checkout ↗
               </button>

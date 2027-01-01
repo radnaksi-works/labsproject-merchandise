@@ -31,25 +31,21 @@ function MockQrisSvg() {
   return (
     <svg
       viewBox="0 0 150 150"
-      className="h-36 w-36 border p-2"
-      style={{
-        backgroundColor: '#FFFFFF',
-        borderColor: 'var(--color-border-strong)',
-      }}
+      className="h-36 w-36 border border-[#1A2C5E] bg-[#FFFFFF] p-2"
       role="img"
       aria-label="Static mock QRIS preview card"
     >
-      <rect x="0" y="0" width="38" height="38" fill="#18223A" />
+      <rect x="0" y="0" width="38" height="38" fill="#1A2C5E" />
       <rect x="6" y="6" width="26" height="26" fill="#FFFFFF" />
-      <rect x="12" y="12" width="14" height="14" fill="#18223A" />
+      <rect x="12" y="12" width="14" height="14" fill="#1A2C5E" />
 
-      <rect x="112" y="0" width="38" height="38" fill="#18223A" />
+      <rect x="112" y="0" width="38" height="38" fill="#1A2C5E" />
       <rect x="118" y="6" width="26" height="26" fill="#FFFFFF" />
-      <rect x="124" y="12" width="14" height="14" fill="#18223A" />
+      <rect x="124" y="12" width="14" height="14" fill="#1A2C5E" />
 
-      <rect x="0" y="112" width="38" height="38" fill="#18223A" />
+      <rect x="0" y="112" width="38" height="38" fill="#1A2C5E" />
       <rect x="6" y="118" width="26" height="26" fill="#FFFFFF" />
-      <rect x="12" y="124" width="14" height="14" fill="#18223A" />
+      <rect x="12" y="124" width="14" height="14" fill="#1A2C5E" />
 
       {cells.map((cell) => (
         <rect
@@ -58,7 +54,7 @@ function MockQrisSvg() {
           y={cell.y * 10}
           width="8"
           height="8"
-          fill="#18223A"
+          fill="#1A2C5E"
         />
       ))}
     </svg>
@@ -84,42 +80,32 @@ export function MockPaymentView({ orderCode, method, totalIdr }: MockPaymentView
   };
 
   return (
-    <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-5">
-      <div
-        className="border-2 p-3"
-        style={{
-          borderColor: 'var(--color-accent-magenta)',
-          backgroundColor: 'var(--color-canvas-alt)',
-        }}
-      >
-        <p className="font-mono-meta text-xs font-semibold uppercase tracking-widest text-[var(--color-ink)]">
+    <div className="flex flex-1 flex-col gap-5 overflow-y-auto bg-[#FFFFFF] p-5 text-[#1A2C5E]">
+      <div className="border border-[#1A2C5E] bg-[#FBE773] p-3.5 text-[#1A2C5E]">
+        <p className="font-mono-meta text-xs font-semibold uppercase tracking-[0.16em]">
           {BRAND.demoPayment.badge}
         </p>
-        <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--color-ink)' }}>
+        <p className="mt-1 text-xs leading-relaxed">
           {BRAND.demoPayment.notice}
         </p>
       </div>
 
-      <div
-        className="font-mono-meta flex items-center justify-between border-b pb-3 text-xs"
-        style={{ borderColor: 'var(--color-border)' }}
-      >
-        <span style={{ color: 'var(--color-ink-muted)' }}>Order Ref</span>
-        <span className="font-semibold">{orderCode}</span>
+      <div className="font-mono-meta flex items-center justify-between border-b border-[var(--color-border)] pb-3 text-xs">
+        <span className="text-[var(--color-ink-muted)]">Order Ref</span>
+        <span className="font-semibold text-[#1A2C5E]">{orderCode}</span>
       </div>
 
       <div className="flex items-baseline justify-between">
-        <span className="font-mono-meta text-xs uppercase" style={{ color: 'var(--color-ink-muted)' }}>
+        <span className="font-mono-meta text-xs uppercase text-[var(--color-ink-muted)]">
           Total Due
         </span>
-        <span className="font-mono-meta text-2xl font-bold tabular-nums">
+        <span className="font-mono-meta text-2xl font-semibold text-[#1A2C5E]">
           {formatIdr(totalIdr)}
         </span>
       </div>
 
       <div
-        className="grid grid-cols-2 border"
-        style={{ borderColor: 'var(--color-border-strong)' }}
+        className="grid grid-cols-2 border border-[#1A2C5E]"
         role="group"
         aria-label="Payment method"
       >
@@ -127,12 +113,11 @@ export function MockPaymentView({ orderCode, method, totalIdr }: MockPaymentView
           type="button"
           aria-pressed={method === 'bca-transfer'}
           onClick={() => setPaymentMethod('bca-transfer')}
-          className="font-mono-meta py-2.5 text-xs font-semibold uppercase tracking-wider transition-colors"
-          style={{
-            backgroundColor:
-              method === 'bca-transfer' ? 'var(--color-ink)' : 'var(--color-canvas)',
-            color: method === 'bca-transfer' ? 'var(--color-canvas)' : 'var(--color-ink)',
-          }}
+          className={`font-mono-meta py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
+            method === 'bca-transfer'
+              ? 'bg-[#1A2C5E] text-[#FFFFFF]'
+              : 'bg-[#FFFFFF] text-[#1A2C5E] hover:bg-[#F4F4F2]'
+          }`}
         >
           Bank Transfer
         </button>
@@ -140,31 +125,23 @@ export function MockPaymentView({ orderCode, method, totalIdr }: MockPaymentView
           type="button"
           aria-pressed={method === 'qris-mock'}
           onClick={() => setPaymentMethod('qris-mock')}
-          className="font-mono-meta border-l py-2.5 text-xs font-semibold uppercase tracking-wider transition-colors"
-          style={{
-            borderColor: 'var(--color-border-strong)',
-            backgroundColor:
-              method === 'qris-mock' ? 'var(--color-ink)' : 'var(--color-canvas)',
-            color: method === 'qris-mock' ? 'var(--color-canvas)' : 'var(--color-ink)',
-          }}
+          className={`font-mono-meta border-l border-[#1A2C5E] py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
+            method === 'qris-mock'
+              ? 'bg-[#1A2C5E] text-[#FFFFFF]'
+              : 'bg-[#FFFFFF] text-[#1A2C5E] hover:bg-[#F4F4F2]'
+          }`}
         >
           Mock QRIS
         </button>
       </div>
 
       {method === 'bca-transfer' ? (
-        <div
-          className="space-y-3 border p-4"
-          style={{
-            borderColor: 'var(--color-border-strong)',
-            backgroundColor: '#FFFFFF',
-          }}
-        >
-          <div className="font-mono-meta text-xs uppercase" style={{ color: 'var(--color-accent-cobalt)' }}>
+        <div className="space-y-3 border border-[#1A2C5E] bg-[#F4F4F2] p-4">
+          <div className="font-mono-meta text-xs font-medium uppercase tracking-[0.12em] text-[var(--color-ink-muted)]">
             {BRAND.demoPayment.bankName}
           </div>
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono-meta text-lg font-bold tracking-wider tabular-nums">
+            <span className="font-mono-meta text-lg font-semibold tracking-wider text-[#1A2C5E]">
               {BRAND.demoPayment.accountNumber}
             </span>
             <button
@@ -172,43 +149,34 @@ export function MockPaymentView({ orderCode, method, totalIdr }: MockPaymentView
               onClick={() => {
                 void handleCopy();
               }}
-              className="font-mono-meta inline-flex items-center gap-1 border border-[var(--color-border-strong)] bg-[var(--color-canvas)] px-2.5 py-1 text-xs font-medium uppercase text-[var(--color-ink)] hover:bg-[var(--color-ink)] hover:text-[var(--color-canvas)]"
+              className="font-mono-meta inline-flex items-center gap-1 border border-[#1A2C5E] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium uppercase text-[#1A2C5E] transition-colors hover:bg-[#1A2C5E] hover:text-[#FFFFFF]"
             >
               {copyStatus === 'copied' ? (
                 <>
                   <Check className="h-3 w-3" aria-hidden="true" />
-                  Copied
+                  <span>Copied</span>
                 </>
               ) : copyStatus === 'failed' ? (
                 <span>Copy failed</span>
               ) : (
                 <>
                   <Copy className="h-3 w-3" aria-hidden="true" />
-                  Copy
+                  <span>Copy</span>
                 </>
               )}
             </button>
           </div>
-          <p className="text-xs" style={{ color: 'var(--color-ink-muted)' }}>
+          <p className="text-xs text-[var(--color-ink-muted)]">
             Account Name: {BRAND.demoPayment.accountHolder}
           </p>
         </div>
       ) : (
-        <div
-          className="flex flex-col items-center gap-3 border p-5 text-center"
-          style={{
-            borderColor: 'var(--color-border-strong)',
-            backgroundColor: '#FFFFFF',
-          }}
-        >
-          <span
-            className="font-mono-meta text-xs font-semibold uppercase tracking-widest"
-            style={{ color: 'var(--color-accent-cobalt)' }}
-          >
+        <div className="flex flex-col items-center gap-3 border border-[#1A2C5E] bg-[#F4F4F2] p-5 text-center">
+          <span className="font-mono-meta text-xs font-semibold uppercase tracking-[0.14em] text-[#1A2C5E]">
             {BRAND.demoPayment.qrisMerchant}
           </span>
           <MockQrisSvg />
-          <p className="font-mono-meta text-xs" style={{ color: 'var(--color-ink-muted)' }}>
+          <p className="font-mono-meta text-xs text-[var(--color-ink-muted)]">
             NMID: {BRAND.demoPayment.qrisNmid} · Test Preview
           </p>
         </div>
@@ -218,17 +186,15 @@ export function MockPaymentView({ orderCode, method, totalIdr }: MockPaymentView
         <button
           type="button"
           onClick={returnToBag}
-          className="font-mono-meta inline-flex w-full items-center justify-center gap-2 border py-2.5 text-xs font-semibold uppercase tracking-wider"
-          style={{ borderColor: 'var(--color-border-strong)' }}
+          className="font-mono-meta inline-flex w-full items-center justify-center gap-2 border border-[#1A2C5E] bg-[#FFFFFF] py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#1A2C5E] transition-colors hover:bg-[#1A2C5E] hover:text-[#FFFFFF]"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          Back to Bag
+          <span>Back to Bag</span>
         </button>
         <button
           type="button"
           onClick={clearCart}
-          className="font-mono-meta w-full py-2 text-xs uppercase underline"
-          style={{ color: 'var(--color-ink-muted)' }}
+          className="font-mono-meta w-full py-2 text-xs uppercase tracking-[0.1em] text-[var(--color-ink-muted)] underline underline-offset-4 hover:text-[#1A2C5E]"
         >
           Reset Demo Bag
         </button>

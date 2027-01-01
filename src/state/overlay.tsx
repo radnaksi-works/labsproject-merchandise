@@ -58,7 +58,7 @@ export function OverlayProvider({ children }: { readonly children: ReactNode }) 
       return;
     }
     const handleResize = () => {
-      if (window.innerWidth >= 768) {
+      if (window.innerWidth >= 1024) {
         setOverlay({ kind: 'none' });
       }
     };

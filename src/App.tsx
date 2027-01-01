@@ -3,7 +3,9 @@ import { AppShell } from './components/layout/AppShell';
 import { BrandStoryPage } from './pages/BrandStoryPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { HomePage } from './pages/HomePage';
+import { InfoPage } from './pages/InfoPage';
 import { LookbookPage } from './pages/LookbookPage';
+import { SizeGuidePage } from './pages/SizeGuidePage';
 import { CartProvider } from './state/cart';
 import { OverlayProvider } from './state/overlay';
 
@@ -16,8 +18,10 @@ export function App() {
             <Route element={<AppShell />}>
               <Route path="/" element={<HomePage />} />
               <Route path="/katalog" element={<CatalogPage />} />
+              <Route path="/size-guide" element={<SizeGuidePage />} />
               <Route path="/brand-story" element={<BrandStoryPage />} />
               <Route path="/lookbook" element={<LookbookPage />} />
+              <Route path="/info" element={<InfoPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>

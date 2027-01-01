@@ -4,84 +4,110 @@ import { BRAND } from '../../data/brand';
 
 export function SiteFooter() {
   return (
-    <footer
-      className="border-t"
-      style={{
-        backgroundColor: 'var(--color-canvas)',
-        borderColor: 'var(--color-border-strong)',
-      }}
-    >
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
-          <div className="space-y-3 md:col-span-6">
-            <div className="flex items-baseline gap-3">
-              <span className="font-display text-3xl font-bold uppercase tracking-tight">
+    <footer className="border-t border-[#1A2C5E] bg-[#FBE773] text-[#1A2C5E]">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-8 sm:py-16">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="space-y-4 sm:col-span-2 lg:col-span-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-2xl font-semibold uppercase tracking-[0.24em] text-[#1A2C5E]">
                 {BRAND.wordmark}
               </span>
-              <span
-                className="font-mono-meta text-xs uppercase tracking-widest"
-                style={{ color: 'var(--color-accent-cobalt)' }}
-              >
+              <span className="font-mono-meta border border-[#1A2C5E] px-2 py-0.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#1A2C5E]">
                 {BRAND.editionLabel}
               </span>
             </div>
-            <p className="max-w-md text-sm leading-relaxed" style={{ color: 'var(--color-ink-muted)' }}>
+            <p className="max-w-sm text-sm font-light leading-relaxed text-[#1A2C5E]">
               {BRAND.tagline}
             </p>
           </div>
 
-          <div className="space-y-2 md:col-span-3">
-            <p className="font-mono-meta text-xs font-semibold uppercase tracking-[0.1em]">
-              Pages
+          <div className="space-y-3 lg:col-span-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#1A2C5E]">
+              Shop
             </p>
-            <ul className="space-y-1.5 text-sm">
+            <ul className="space-y-2 text-sm text-[#1A2C5E]">
               <li>
-                <Link to="/katalog" className="hover:underline">
-                  Products
+                <Link to="/katalog" className="hover:underline underline-offset-4">
+                  All Products
                 </Link>
               </li>
               <li>
-                <Link to="/brand-story" className="hover:underline">
-                  Our Story
+                <Link to="/#selected" className="hover:underline underline-offset-4">
+                  Drop 01 Lineup
                 </Link>
               </li>
               <li>
-                <Link to="/lookbook" className="hover:underline">
-                  Catalog
+                <Link to="/lookbook" className="hover:underline underline-offset-4">
+                  Visual Catalog
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div className="space-y-2 md:col-span-3">
-            <p className="font-mono-meta text-xs font-semibold uppercase tracking-[0.1em]">
-              Social
+          <div className="space-y-3 lg:col-span-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#1A2C5E]">
+              Help &amp; Sizing
             </p>
-            <a
-              href={BRAND.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm font-medium hover:underline"
-              style={{ color: 'var(--color-accent-cobalt)' }}
-            >
-              <Instagram className="h-4 w-4" aria-hidden="true" />
-              <span>{BRAND.instagramHandle} ↗</span>
-            </a>
-            <p className="pt-2 text-xs leading-relaxed" style={{ color: 'var(--color-ink-muted)' }}>
-              Prices are listed in Indonesian Rupiah. Checkout shows static preview instructions only.
+            <ul className="space-y-2 text-sm text-[#1A2C5E]">
+              <li>
+                <Link to="/size-guide" className="hover:underline underline-offset-4">
+                  Size Guide
+                </Link>
+              </li>
+              <li>
+                <Link to="/info#how-to-order" className="hover:underline underline-offset-4">
+                  How to Order
+                </Link>
+              </li>
+              <li>
+                <Link to="/info#care" className="hover:underline underline-offset-4">
+                  Care Instructions
+                </Link>
+              </li>
+              <li>
+                <Link to="/info#faq" className="hover:underline underline-offset-4">
+                  FAQ
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div className="space-y-3 lg:col-span-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#1A2C5E]">
+              Brand &amp; Social
+            </p>
+            <ul className="space-y-2 text-sm text-[#1A2C5E]">
+              <li>
+                <Link to="/brand-story" className="hover:underline underline-offset-4">
+                  About WISPERIA
+                </Link>
+              </li>
+              <li>
+                <Link to="/info#contact" className="hover:underline underline-offset-4">
+                  Contact
+                </Link>
+              </li>
+              <li>
+                <a
+                  href={BRAND.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 font-medium hover:underline underline-offset-4"
+                >
+                  <Instagram className="h-4 w-4" aria-hidden="true" />
+                  <span>{BRAND.instagramHandle} ↗</span>
+                </a>
+              </li>
+            </ul>
+            <p className="pt-2 text-xs leading-relaxed text-[#1A2C5E]/85">
+              Prices are listed in Indonesian Rupiah. Checkout displays static preview instructions only with no WhatsApp links.
             </p>
           </div>
         </div>
 
-        <div
-          className="font-mono-meta mt-10 flex flex-wrap items-center justify-between gap-2 border-t pt-6 text-xs uppercase tracking-wider"
-          style={{
-            borderColor: 'var(--color-border)',
-            color: 'var(--color-ink-muted)',
-          }}
-        >
+        <div className="font-mono-meta mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-[#1A2C5E]/25 pt-6 text-xs uppercase tracking-[0.14em] text-[#1A2C5E]">
           <span>© 2027 LABSPROJECT. All rights reserved.</span>
-          <span>IDR · Preview Edition</span>
+          <span>IDR · Static Preview Edition</span>
         </div>
       </div>
     </footer>

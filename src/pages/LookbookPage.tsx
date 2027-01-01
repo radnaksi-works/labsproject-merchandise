@@ -15,23 +15,17 @@ export function LookbookPage() {
       />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
-        <header
-          className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b pb-6"
-          style={{ borderColor: 'var(--color-border-strong)' }}
-        >
-          <div className="space-y-1.5">
-            <p
-              className="font-mono-meta text-xs font-semibold uppercase tracking-[0.14em]"
-              style={{ color: 'var(--color-accent-cobalt)' }}
-            >
+        <header className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-[#1A2C5E] pb-6">
+          <div className="space-y-2">
+            <p className="font-mono-meta text-xs font-medium uppercase tracking-[0.18em] text-[var(--color-ink-muted)]">
               Visual Journal · Drop 01
             </p>
-            <h1 className="font-display text-5xl font-bold uppercase tracking-tight sm:text-6xl">
+            <h1 className="text-4xl font-semibold uppercase tracking-[0.1em] text-[#1A2C5E] sm:text-5xl">
               Visual Catalog
             </h1>
           </div>
-          <p className="max-w-sm text-sm" style={{ color: 'var(--color-ink-muted)' }}>
-            Four editorial plates shot in warm cream, midnight navy, cobalt, and magenta light. Select any garment credit to inspect its specs.
+          <p className="max-w-sm text-sm font-light leading-relaxed text-[var(--color-ink-muted)]">
+            Four editorial plates shot in twilight studio light. Select any garment credit to inspect fabric specs and centimeter sizing.
           </p>
         </header>
 
@@ -42,13 +36,9 @@ export function LookbookPage() {
             return (
               <figure
                 key={frame.id}
-                className={`dots flex flex-col border p-4 sm:p-5 ${isWide ? 'md:col-span-3' : ''}`}
-                style={{ borderColor: 'var(--color-border-strong)' }}
+                className={`flex flex-col border border-[#1A2C5E] bg-[#F4F4F2] p-4 sm:p-5 ${isWide ? 'md:col-span-3' : ''}`}
               >
-                <div
-                  className="overflow-hidden border"
-                  style={{ borderColor: 'var(--color-border-strong)' }}
-                >
+                <div className="overflow-hidden border border-[#1A2C5E] bg-[#FFFFFF]">
                   <img
                     src={frame.src}
                     alt={frame.alt}
@@ -57,18 +47,21 @@ export function LookbookPage() {
                   />
                 </div>
 
-                <figcaption className="mt-4 flex flex-wrap items-end justify-between gap-4">
-                  <div className="space-y-1">
-                    <span
-                      className="font-mono-meta text-xs font-semibold uppercase tracking-widest"
-                      style={{ color: 'var(--color-accent-cobalt)' }}
-                    >
+                <figcaption
+                  className={`mt-5 flex flex-1 gap-4 ${
+                    isWide
+                      ? 'flex-wrap items-end justify-between'
+                      : 'flex-col justify-between'
+                  }`}
+                >
+                  <div className="space-y-1.5">
+                    <span className="font-mono-meta text-xs font-medium uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
                       {frame.plate} · {frame.location}
                     </span>
-                    <h2 className="font-display text-2xl font-bold uppercase">
+                    <h2 className="text-xl font-semibold uppercase tracking-[0.08em] text-[#1A2C5E]">
                       {frame.title}
                     </h2>
-                    <p className="text-sm" style={{ color: 'var(--color-ink-muted)' }}>
+                    <p className="text-sm font-light text-[var(--color-ink-muted)]">
                       {frame.caption}
                     </p>
                   </div>
@@ -76,9 +69,14 @@ export function LookbookPage() {
                   <button
                     type="button"
                     onClick={() => openProduct(featured.slug)}
-                    className="font-mono-meta border border-[var(--color-border-strong)] bg-[var(--color-canvas)] px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-[var(--color-ink)] transition-colors hover:bg-[var(--color-ink)] hover:text-[var(--color-canvas)]"
+                    className={`font-mono-meta inline-flex items-center justify-between gap-3 border border-[#1A2C5E] bg-[#FFFFFF] px-3.5 py-2.5 text-left text-xs font-medium uppercase tracking-[0.08em] text-[#1A2C5E] transition-colors hover:bg-[#1A2C5E] hover:text-[#FFFFFF] ${
+                      isWide ? '' : 'w-full'
+                    }`}
                   >
-                    {featured.name} · {formatIdr(featured.retailPriceIdr)} ↗
+                    <span className="truncate">{featured.name}</span>
+                    <span className="shrink-0 whitespace-nowrap">
+                      {formatIdr(featured.retailPriceIdr)} ↗
+                    </span>
                   </button>
                 </figcaption>
               </figure>

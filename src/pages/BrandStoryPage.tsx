@@ -1,4 +1,4 @@
-import { Instagram } from 'lucide-react';
+import { ArrowUpRight, Instagram } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MarqueeStrip } from '../components/editorial/MarqueeStrip';
 import { SeoHead } from '../components/editorial/SeoHead';
@@ -18,7 +18,7 @@ const PILLARS = [
   {
     index: '03',
     title: 'Honest Fit',
-    body: 'Three dedicated silhouettes cover sizes XS through 3XL across boxy hoodies, cropped baby tees, and regular tees, measured in centimeters with a 1 to 2 cm tolerance.',
+    body: 'Three dedicated silhouettes cover sizes XS through 3XL across boxy hoodies, cropped baby tees, and regular tees, measured flat in centimeters with a 1 to 2 cm tolerance.',
   },
 ] as const;
 
@@ -26,102 +26,74 @@ export function BrandStoryPage() {
   return (
     <>
       <SeoHead
-        title="Our Story · WISPERIA Merchandise"
+        title="About · WISPERIA Merchandise"
         description="The concept, craft specifications, and design system behind LABSPROJECT 2027 WISPERIA Merchandise."
       />
 
-      <section className="dots border-b" style={{ borderColor: 'var(--color-border-strong)' }}>
+      <section className="border-b border-[#1A2C5E] bg-[#FFFFFF]">
         <div className="mx-auto max-w-5xl px-4 py-16 sm:px-8 sm:py-24">
-          <p
-            className="font-mono-meta text-xs font-semibold uppercase tracking-[0.14em]"
-            style={{ color: 'var(--color-accent-cobalt)' }}
-          >
-            Our Story · LABSPROJECT 2027
+          <p className="font-mono-meta text-xs font-medium uppercase tracking-[0.18em] text-[var(--color-ink-muted)]">
+            About · LABSPROJECT 2027
           </p>
-          <h1 className="font-display mt-3 text-5xl font-bold uppercase leading-[0.94] tracking-tight sm:text-7xl">
-            Where reality fades &amp;{' '}
-            <span
-              className="font-serif-editorial font-normal lowercase italic"
-              style={{ color: 'var(--color-accent-cobalt)' }}
-            >
-              imagination
-            </span>{' '}
-            stays.
+          <h1 className="mt-4 text-4xl font-semibold uppercase leading-[1.06] tracking-[0.08em] text-[#1A2C5E] sm:text-6xl">
+            Where reality fades and imagination stays.
           </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed" style={{ color: 'var(--color-ink-muted)' }}>
-            {BRAND.tagline} Five tactile silhouettes anchor Drop 01 across warm cream, midnight navy, cobalt, and magenta.
+          <p className="mt-6 max-w-2xl text-lg font-light leading-relaxed text-[var(--color-ink-muted)]">
+            {BRAND.tagline} Five tactile silhouettes anchor Drop 01, pairing a clean gallery canvas with starlight graphics and heavyweight fabrics.
           </p>
         </div>
       </section>
 
       <MarqueeStrip />
 
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-20">
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-24">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {PILLARS.map((pillar) => (
             <article
               key={pillar.index}
-              className="flex flex-col gap-3 border p-6"
-              style={{
-                backgroundColor: 'var(--color-canvas)',
-                borderColor: 'var(--color-border-strong)',
-              }}
+              className="flex flex-col gap-4 border border-[#1A2C5E] bg-[#FFFFFF] p-7"
             >
-              <span
-                className="font-mono-meta text-xs font-semibold uppercase tracking-widest"
-                style={{ color: 'var(--color-accent-cobalt)' }}
-              >
+              <span className="font-mono-meta text-xs font-medium uppercase tracking-[0.16em] text-[var(--color-ink-muted)]">
                 {pillar.index} · {pillar.title}
               </span>
-              <h2 className="font-display text-3xl font-bold uppercase">{pillar.title}</h2>
-              <p className="text-sm leading-relaxed" style={{ color: 'var(--color-ink-muted)' }}>
+              <h2 className="text-2xl font-semibold uppercase tracking-[0.1em] text-[#1A2C5E]">
+                {pillar.title}
+              </h2>
+              <p className="text-sm font-light leading-relaxed text-[var(--color-ink-muted)]">
                 {pillar.body}
               </p>
             </article>
           ))}
         </div>
 
-        <div
-          className="mt-12 grid grid-cols-1 items-center gap-8 border p-6 sm:p-10 md:grid-cols-12"
-          style={{
-            backgroundColor: 'var(--color-canvas-alt)',
-            borderColor: 'var(--color-border-strong)',
-          }}
-        >
-          <div className="space-y-3 md:col-span-8">
-            <p
-              className="font-mono-meta text-xs font-semibold uppercase tracking-widest"
-              style={{ color: 'var(--color-accent-cobalt)' }}
-            >
+        <div className="mt-14 grid grid-cols-1 items-center gap-8 border border-[#1A2C5E] bg-[#F4F4F2] p-6 sm:p-10 md:grid-cols-12">
+          <div className="space-y-3 md:col-span-7">
+            <p className="font-mono-meta text-xs font-medium uppercase tracking-[0.16em] text-[var(--color-ink-muted)]">
               Follow the drop
             </p>
-            <h2 className="font-display text-3xl font-bold uppercase sm:text-4xl">
+            <h2 className="text-2xl font-semibold uppercase tracking-[0.1em] text-[#1A2C5E] sm:text-3xl">
               Updates drop first on Instagram.
             </h2>
-            <p className="text-sm leading-relaxed" style={{ color: 'var(--color-ink-muted)' }}>
+            <p className="text-sm font-light leading-relaxed text-[var(--color-ink-muted)]">
               Release dates and stock updates go live on the official account. Prices displayed here are placeholder Indonesian Rupiah figures.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3 md:col-span-4 md:justify-end">
+          <div className="flex flex-wrap gap-3 md:col-span-5 md:justify-end">
             <a
               href={BRAND.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-mono-meta inline-flex items-center gap-2 border px-5 py-3 text-xs font-semibold uppercase tracking-wider"
-              style={{
-                backgroundColor: 'var(--color-ink)',
-                borderColor: 'var(--color-border-strong)',
-                color: 'var(--color-canvas)',
-              }}
+              className="inline-flex items-center gap-2 border border-[#1A2C5E] bg-[#FFFFFF] px-5 py-3 text-xs font-medium uppercase tracking-[0.14em] text-[#1A2C5E] transition-colors hover:bg-[#1A2C5E] hover:text-[#FFFFFF]"
             >
               <Instagram className="h-4 w-4" aria-hidden="true" />
-              {BRAND.instagramHandle} ↗
+              <span>{BRAND.instagramHandle} ↗</span>
             </a>
             <Link
               to="/katalog"
-              className="font-display inline-flex items-center border border-[var(--color-border-strong)] bg-[var(--color-accent-magenta)] px-5 py-2.5 text-xl font-bold uppercase tracking-wider text-[var(--color-ink)]"
+              className="inline-flex items-center gap-2 border border-[#1A2C5E] bg-[#1A2C5E] px-5 py-3 text-xs font-medium uppercase tracking-[0.14em] text-[#FFFFFF] transition-colors hover:bg-[#FBE773] hover:text-[#1A2C5E]"
             >
-              View Products ↗
+              <span>View Products</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </div>

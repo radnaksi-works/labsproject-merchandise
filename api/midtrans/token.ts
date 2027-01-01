@@ -1,3 +1,5 @@
+import { upsertOrder, type StoredOrderItem } from '../_lib/ordersStore';
+
 const CATALOG_PRICES: Record<string, { readonly name: string; readonly priceIdr: number }> = {
   'wisperia-boxy-hoodie': { name: 'Wisperia Boxy Hoodie', priceIdr: 280000 },
   'wisperia-swirl-baby-tee': { name: 'Wisperia Swirl Baby Tee', priceIdr: 130000 },
@@ -73,6 +75,7 @@ export async function POST(request: Request): Promise<Response> {
       readonly name: string;
     }> = [];
 
+    const storedItems: StoredOrderItem[] = [];
     let grossAmount = 0;
 
     for (const line of rawItems) {
@@ -95,15 +98,39 @@ export async function POST(request: Request): Promise<Response> {
         quantity: qty,
         name: `${catalogItem.name} (${size})`.slice(0, 50),
       });
+      storedItems.push({
+        productSlug: slug,
+        name: catalogItem.name,
+        size,
+        quantity: qty,
+        unitPriceIdr: catalogItem.priceIdr,
+      });
     }
 
-    const orderCode =
-      asTrimmedString(body.orderCode, 32) ||
-      `WSP-27-${Math.floor(1000 + Math.random() * 9000)}`;
+    const candidateCode = asTrimmedString(body.orderCode, 32);
+    const orderCode = /^WSP-27-\d{4,6}$/.test(candidateCode)
+      ? candidateCode
+      : `WSP-27-${Math.floor(1000 + Math.random() * 9000)}`;
 
     const serverKey = process.env.MIDTRANS_SERVER_KEY?.trim() ?? '';
     const clientKey = process.env.MIDTRANS_CLIENT_KEY?.trim() ?? '';
     const isProduction = process.env.MIDTRANS_IS_PRODUCTION === 'true';
+
+    await upsertOrder({
+      orderCode,
+      createdAt: new Date().toISOString(),
+      fullName,
+      email,
+      phone,
+      instagram,
+      fulfillment,
+      pickupNote,
+      items: storedItems,
+      totalIdr: grossAmount,
+      paymentMethod: serverKey && clientKey ? 'Midtrans' : 'Midtrans Sandbox Preview',
+      paymentStatus: 'pending',
+      fulfillmentStatus: 'pending',
+    });
 
     if (!serverKey || !clientKey) {
       return Response.json({
@@ -139,7 +166,8 @@ export async function POST(request: Request): Promise<Response> {
           phone,
         },
         enabled_payments: ENABLED_INDIVIDUAL_PAYMENTS,
-        custom_field1: fulfillment === 'pickup' ? 'Self-Pickup (School/Venue)' : 'Buyer-Arranged Courier',
+        custom_field1:
+          fulfillment === 'pickup' ? 'Self-Pickup (School/Venue)' : 'Buyer-Arranged Courier',
         custom_field2: instagram || '-',
         custom_field3: pickupNote || '-',
       }),

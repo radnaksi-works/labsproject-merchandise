@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { updateOrderStatus } from '../_lib/ordersStore';
 
 interface MidtransNotification {
   readonly order_id?: string;
@@ -59,12 +60,14 @@ export async function POST(request: Request): Promise<Response> {
           ? 'pending'
           : 'failed';
 
-    console.info('Midtrans webhook verified:', {
-      orderId: payload.order_id,
-      paymentType: payload.payment_type,
-      grossAmount: payload.gross_amount,
-      orderStatus,
-    });
+    if (payload.order_id) {
+      await updateOrderStatus(payload.order_id, {
+        paymentStatus: orderStatus,
+        paymentMethod: payload.payment_type
+          ? `Midtrans (${payload.payment_type.toUpperCase()})`
+          : 'Midtrans',
+      });
+    }
 
     return Response.json({
       received: true,

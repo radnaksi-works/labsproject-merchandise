@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell';
 import { BrandStoryPage } from './pages/BrandStoryPage';
@@ -8,6 +9,8 @@ import { LookbookPage } from './pages/LookbookPage';
 import { SizeGuidePage } from './pages/SizeGuidePage';
 import { CartProvider } from './state/cart';
 import { OverlayProvider } from './state/overlay';
+
+const AdminPage = lazy(() => import('./pages/AdminPage'));
 
 export function App() {
   return (
@@ -22,6 +25,14 @@ export function App() {
               <Route path="/brand-story" element={<BrandStoryPage />} />
               <Route path="/lookbook" element={<LookbookPage />} />
               <Route path="/info" element={<InfoPage />} />
+              <Route
+                path="/admin"
+                element={
+                  <Suspense fallback={null}>
+                    <AdminPage />
+                  </Suspense>
+                }
+              />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>

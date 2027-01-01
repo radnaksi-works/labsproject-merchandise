@@ -45,7 +45,7 @@ export async function PATCH(request: Request): Promise<Response> {
     };
 
     const orderCode = typeof body.orderCode === 'string' ? body.orderCode.trim() : '';
-    if (!/^WSP-27-\d{4,6}$/.test(orderCode)) {
+    if (!/^WSP-27-[A-Z0-9]{4,12}$/.test(orderCode)) {
       return adminJson({ error: 'Invalid order code.' }, 400);
     }
 

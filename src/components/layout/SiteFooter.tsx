@@ -116,7 +116,7 @@ export function SiteFooter() {
                 </a>
               </li>
             </ul>
-            <p className="pt-2 text-xs leading-relaxed text-[#1A2C5E]/85">
+            <p className="pt-2 text-justify text-xs leading-relaxed text-[#1A2C5E]/85">
               PO 1 prices in Indonesian Rupiah. Midtrans checkout with QRIS, Bank VA, and E-Wallet, with no WhatsApp redirects.
             </p>
           </div>

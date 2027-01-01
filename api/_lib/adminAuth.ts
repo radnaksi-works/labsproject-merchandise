@@ -4,6 +4,8 @@ const COOKIE_NAME = 'wisperia_admin_session';
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
 const RATE_LIMIT_MAX_ATTEMPTS = 5;
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+const CHECKOUT_MAX_ATTEMPTS = 15;
+const CHECKOUT_WINDOW_MS = 10 * 60 * 1000;
 
 interface RateLimitEntry {
   count: number;
@@ -11,6 +13,7 @@ interface RateLimitEntry {
 }
 
 const failedAttemptsByIp = new Map<string, RateLimitEntry>();
+const checkoutAttemptsByIp = new Map<string, RateLimitEntry>();
 
 export const ADMIN_SECURITY_HEADERS: Readonly<Record<string, string>> = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, private',
@@ -65,6 +68,17 @@ export function verifyPasscode(candidate: string): boolean {
 }
 
 export function getClientIp(request: Request): string {
+  const vercelForwarded = request.headers.get('x-vercel-forwarded-for');
+  if (vercelForwarded) {
+    const first = vercelForwarded.split(',')[0]?.trim();
+    if (first) {
+      return first;
+    }
+  }
+  const realIp = request.headers.get('x-real-ip')?.trim();
+  if (realIp) {
+    return realIp;
+  }
   const forwarded = request.headers.get('x-forwarded-for');
   if (forwarded) {
     const first = forwarded.split(',')[0]?.trim();
@@ -72,8 +86,7 @@ export function getClientIp(request: Request): string {
       return first;
     }
   }
-  const realIp = request.headers.get('x-real-ip')?.trim();
-  return realIp || 'local';
+  return 'local';
 }
 
 export function checkLoginRateLimit(ip: string): {
@@ -112,6 +125,26 @@ export function clearFailedLogins(ip: string): void {
   failedAttemptsByIp.delete(ip);
 }
 
+export function consumeCheckoutRateLimit(ip: string): {
+  readonly blocked: boolean;
+  readonly retryAfterSeconds: number;
+} {
+  const now = Date.now();
+  const entry = checkoutAttemptsByIp.get(ip);
+  if (!entry || now >= entry.resetAt) {
+    checkoutAttemptsByIp.set(ip, { count: 1, resetAt: now + CHECKOUT_WINDOW_MS });
+    return { blocked: false, retryAfterSeconds: 0 };
+  }
+  if (entry.count >= CHECKOUT_MAX_ATTEMPTS) {
+    return {
+      blocked: true,
+      retryAfterSeconds: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)),
+    };
+  }
+  entry.count += 1;
+  return { blocked: false, retryAfterSeconds: 0 };
+}
+
 export function assertSameOrigin(request: Request): boolean {
   const fetchSite = request.headers.get('sec-fetch-site')?.toLowerCase();
   if (fetchSite === 'cross-site') {
@@ -147,7 +180,8 @@ export function createSessionCookie(request: Request): string {
   const sig = signPayload(payloadB64, secret);
   const token = `${payloadB64}.${sig}`;
 
-  const proto = request.headers.get('x-forwarded-proto') ?? new URL(request.url).protocol.replace(':', '');
+  const proto =
+    request.headers.get('x-forwarded-proto') ?? new URL(request.url).protocol.replace(':', '');
   const isSecure = proto === 'https' || process.env.NODE_ENV === 'production';
 
   const parts = [
@@ -164,7 +198,8 @@ export function createSessionCookie(request: Request): string {
 }
 
 export function createClearSessionCookie(request: Request): string {
-  const proto = request.headers.get('x-forwarded-proto') ?? new URL(request.url).protocol.replace(':', '');
+  const proto =
+    request.headers.get('x-forwarded-proto') ?? new URL(request.url).protocol.replace(':', '');
   const isSecure = proto === 'https' || process.env.NODE_ENV === 'production';
   const parts = [
     `${COOKIE_NAME}=`,

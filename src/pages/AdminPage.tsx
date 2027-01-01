@@ -393,7 +393,7 @@ export function AdminPage() {
 
               <div className="flex items-center gap-2 border-t border-[var(--color-border)] pt-4 text-xs text-[var(--color-ink-muted)]">
                 <ShieldCheck className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                <span>HttpOnly HMAC cookie, SameSite=Strict CSRF checks, and 5-attempt lockout</span>
+                <span>HttpOnly HMAC session cookie, SameSite=Strict CSRF checks, and login rate limiting</span>
               </div>
             </form>
           </div>

@@ -59,11 +59,6 @@ function computeSubtotal(lines: readonly CartLine[]): IdrAmount {
   return idr(sum);
 }
 
-export function generateOrderCode(): string {
-  const suffix = Math.floor(1000 + Math.random() * 9000);
-  return `WSP-27-${suffix}`;
-}
-
 function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case 'ADD_ITEM': {

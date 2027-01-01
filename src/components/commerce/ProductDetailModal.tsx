@@ -60,8 +60,8 @@ export function ProductDetailModal() {
         aria-hidden="true"
       />
 
-      <div className="relative z-10 flex h-full w-full max-w-4xl flex-col overflow-y-auto border border-[#1A2C5E] bg-[#FFFFFF] text-[#1A2C5E] sm:h-auto sm:max-h-[90vh]">
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--color-border)] bg-[#FFFFFF] px-4 py-3 sm:px-6">
+      <div className="relative z-10 flex h-full w-full max-w-4xl flex-col overflow-y-auto border border-[#1A2C5E] bg-[#FFFFFF] text-[#1A2C5E] sm:h-auto sm:max-h-[90vh] md:h-[min(640px,88vh)] md:overflow-hidden">
+        <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b border-[var(--color-border)] bg-[#FFFFFF] px-4 py-3 sm:px-6">
           <span className="font-mono-meta text-xs text-[var(--color-ink-muted)]">
             {product.index} · {product.category} · {product.fitLabel}
           </span>
@@ -75,8 +75,8 @@ export function ProductDetailModal() {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12">
-          <div className="flex flex-col justify-between border-b border-[var(--color-border)] bg-[#F4F4F2] p-6 md:col-span-6 md:border-b-0 md:border-r">
+        <div className="grid grid-cols-1 md:min-h-0 md:flex-1 md:grid-cols-12">
+          <div className="flex flex-col justify-between border-b border-[var(--color-border)] bg-[#F4F4F2] p-6 md:col-span-6 md:overflow-hidden md:border-b-0 md:border-r">
             {product.images.length > 1 ? (
               <div className="mb-4 flex items-center justify-center gap-2">
                 {product.images.map((img, idx) => {
@@ -108,12 +108,12 @@ export function ProductDetailModal() {
               <img
                 src={activeImage.src}
                 alt={activeImage.alt}
-                className="max-h-64 w-full object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.08)] sm:max-h-72"
+                className="max-h-64 w-full object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.08)] sm:max-h-80"
               />
             </div>
           </div>
 
-          <div className="flex flex-col gap-5 p-6 md:col-span-6">
+          <div className="flex flex-col gap-5 p-6 md:col-span-6 md:overflow-y-auto">
             <div className="space-y-1">
               <h2
                 id="product-modal-title"

@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://wisperia-labsproject.vercel.app/sitemap.xml
+Sitemap: https://labsproject-merchandise.vercel.app/sitemap.xml

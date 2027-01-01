@@ -177,7 +177,7 @@ export function HomePage() {
 
       <section
         id="selected"
-        className="mx-auto max-w-7xl px-4 py-20 sm:px-8 sm:py-24"
+        className="mx-auto max-w-7xl px-4 pt-16 pb-10 sm:px-8 sm:pt-20 sm:pb-12"
       >
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--color-border)] pb-5">
           <div className="space-y-1">
@@ -204,7 +204,7 @@ export function HomePage() {
           ))}
         </div>
 
-        <p className="font-mono-meta mt-8 text-xs text-[var(--color-ink-muted)]">
+        <p className="font-mono-meta mt-6 text-xs text-[var(--color-ink-muted)]">
           PO 1 prices in Indonesian Rupiah. Select any garment for fabric specs and centimeter size charts.
         </p>
       </section>

@@ -32,7 +32,7 @@ export function BrandStoryPage() {
       />
 
       <section className="border-b border-[var(--color-border)] bg-[#FFFFFF]">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-16 sm:px-8 sm:py-24 md:grid-cols-12">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-16 sm:px-8 sm:py-20 md:grid-cols-12">
           <div className="space-y-4 md:col-span-8">
             <p className="font-mono-meta text-xs text-[var(--color-ink-muted)]">
               About · LABSPROJECT 2027
@@ -46,13 +46,13 @@ export function BrandStoryPage() {
           </div>
 
           <div className="flex justify-start md:col-span-4 md:justify-end">
-            <div className="border border-[var(--color-border)] bg-[#F4F4F2] p-6">
+            <div className="flex aspect-square w-48 items-center justify-center border border-[var(--color-border)] bg-[#F4F4F2] p-5 sm:w-56">
               <img
                 src={BRAND.logoSrc}
                 alt="Official LABSPROJECT 2027 hand-drawn emblem"
-                width={160}
-                height={160}
-                className="h-32 w-32 object-contain sm:h-40 sm:w-40"
+                width={184}
+                height={184}
+                className="h-full w-full object-contain"
               />
             </div>
           </div>

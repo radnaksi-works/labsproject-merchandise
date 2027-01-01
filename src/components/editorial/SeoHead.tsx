@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-const SITE_ORIGIN = 'https://wisperia-labsproject.vercel.app';
+const SITE_ORIGIN = 'https://labsproject-merchandise.vercel.app';
 
 interface SeoHeadProps {
   readonly title: string;

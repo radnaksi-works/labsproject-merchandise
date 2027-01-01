@@ -117,22 +117,22 @@ export function InfoPage() {
                 key={guide.id}
                 className="flex flex-col border border-[var(--color-border)] bg-[#FFFFFF]"
               >
-                <div className="border-b border-[var(--color-border)] bg-[#F4F4F2] p-5">
+                <div className="flex flex-col justify-start border-b border-[var(--color-border)] bg-[#F4F4F2] p-5 lg:min-h-32">
                   <span className="font-mono-meta text-xs text-[var(--color-ink-muted)]">
                     Finish {guide.index}
                   </span>
                   <h3 className="mt-1 text-base font-semibold text-[#1A2C5E]">
                     {guide.craftTitle}
                   </h3>
-                  <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--color-ink-muted)]">
                     {guide.garmentSummary}
                   </p>
                 </div>
 
-                <ul className="flex-1 space-y-3 p-5 text-sm leading-relaxed text-[#1A2C5E]">
+                <ul className="flex-1 space-y-4 p-5 text-sm leading-6 text-[#1A2C5E]">
                   {guide.steps.map((step, idx) => (
-                    <li key={step} className="flex gap-3">
-                      <span className="font-mono-meta shrink-0 text-xs font-medium text-[var(--color-ink-muted)]">
+                    <li key={step} className="flex items-baseline gap-3">
+                      <span className="font-mono-meta w-5 shrink-0 text-xs font-medium leading-6 text-[var(--color-ink-muted)]">
                         0{idx + 1}
                       </span>
                       <span>{step}</span>

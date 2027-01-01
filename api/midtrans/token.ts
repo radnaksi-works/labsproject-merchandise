@@ -1,4 +1,10 @@
-import { upsertOrder, type StoredOrderItem } from '../_lib/ordersStore.js';
+import { randomBytes } from 'node:crypto';
+import {
+  assertSameOrigin,
+  consumeCheckoutRateLimit,
+  getClientIp,
+} from '../_lib/adminAuth.js';
+import { createOrder, type StoredOrderItem } from '../_lib/ordersStore.js';
 
 const CATALOG_PRICES: Record<string, { readonly name: string; readonly priceIdr: number }> = {
   'wisperia-boxy-hoodie': { name: 'Wisperia Boxy Hoodie', priceIdr: 280000 },
@@ -25,7 +31,6 @@ interface IncomingLine {
 }
 
 interface IncomingBody {
-  readonly orderCode?: unknown;
   readonly customer?: {
     readonly fullName?: unknown;
     readonly email?: unknown;
@@ -44,9 +49,28 @@ function asTrimmedString(value: unknown, maxLen: number): string {
   return value.trim().slice(0, maxLen);
 }
 
+function generateServerOrderCode(): string {
+  return `WSP-27-${randomBytes(4).toString('hex').toUpperCase()}`;
+}
+
 export async function POST(request: Request): Promise<Response> {
   try {
-    const body = (await request.json()) as IncomingBody;
+    if (!assertSameOrigin(request)) {
+      console.error('Checkout blocked due to cross-origin request.');
+      return Response.json({ error: 'Cross-origin request rejected.' }, { status: 403 });
+    }
+
+    const ip = getClientIp(request);
+    const rate = consumeCheckoutRateLimit(ip);
+    if (rate.blocked) {
+      console.error('Checkout rate-limited for IP:', ip);
+      return Response.json(
+        { error: 'Too many checkout attempts. Please wait a few minutes and try again.' },
+        { status: 429, headers: { 'Retry-After': String(rate.retryAfterSeconds) } },
+      );
+    }
+
+    const body = (await request.json().catch(() => ({}))) as IncomingBody;
     const rawItems = Array.isArray(body.items) ? (body.items as IncomingLine[]) : [];
 
     if (rawItems.length === 0) {
@@ -107,16 +131,12 @@ export async function POST(request: Request): Promise<Response> {
       });
     }
 
-    const candidateCode = asTrimmedString(body.orderCode, 32);
-    const orderCode = /^WSP-27-\d{4,6}$/.test(candidateCode)
-      ? candidateCode
-      : `WSP-27-${Math.floor(1000 + Math.random() * 9000)}`;
-
+    const orderCode = generateServerOrderCode();
     const serverKey = process.env.MIDTRANS_SERVER_KEY?.trim() ?? '';
     const clientKey = process.env.MIDTRANS_CLIENT_KEY?.trim() ?? '';
     const isProduction = process.env.MIDTRANS_IS_PRODUCTION === 'true';
 
-    await upsertOrder({
+    await createOrder({
       orderCode,
       createdAt: new Date().toISOString(),
       fullName,
@@ -167,7 +187,7 @@ export async function POST(request: Request): Promise<Response> {
         },
         enabled_payments: ENABLED_INDIVIDUAL_PAYMENTS,
         custom_field1:
-          fulfillment === 'pickup' ? 'Self-Pickup (School/Venue)' : 'Buyer-Arranged Courier',
+          fulfillment === 'pickup' ? 'Self-Pickup (School/Venue)' : 'Self-Booked Courier',
         custom_field2: instagram || '-',
         custom_field3: pickupNote || '-',
       }),
@@ -203,6 +223,6 @@ export async function POST(request: Request): Promise<Response> {
     });
   } catch (error) {
     console.error('Checkout token handler error:', error);
-    return Response.json({ error: 'Unexpected checkout error.' }, { status: 500 });
+    return Response.json({ error: 'Unable to process checkout right now.' }, { status: 500 });
   }
 }

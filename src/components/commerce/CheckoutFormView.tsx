@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowUpRight, ShieldCheck, Store, Truck } from 'lucide-react
 import { useState, type FormEvent } from 'react';
 import { formatIdr } from '../../lib/currency';
 import { loadMidtransSnapScript, requestMidtransCheckout } from '../../lib/midtrans';
-import { generateOrderCode, useCart } from '../../state/cart';
+import { useCart } from '../../state/cart';
 import type { CheckoutCustomer, FulfillmentMethod } from '../../types/cart';
 
 export function CheckoutFormView() {
@@ -56,11 +56,15 @@ export function CheckoutFormView() {
       pickupNote: trimmedNote,
     };
 
-    const orderCode = generateOrderCode();
     setIsSubmitting(true);
 
     try {
-      const result = await requestMidtransCheckout(orderCode, customer, state.lines);
+      const result = await requestMidtransCheckout(customer, state.lines);
+
+      if (result.mode === 'error') {
+        setErrorMessage(result.message);
+        return;
+      }
 
       if (result.mode === 'midtrans-live') {
         const snap = await loadMidtransSnapScript(result.clientKey, result.isProduction);
@@ -83,7 +87,7 @@ export function CheckoutFormView() {
 
       openMidtransPayment(result.orderCode, customer, 'midtrans-preview');
     } catch {
-      openMidtransPayment(orderCode, customer, 'midtrans-preview');
+      setErrorMessage('Midtrans checkout could not load. Please refresh and try again.');
     } finally {
       setIsSubmitting(false);
     }

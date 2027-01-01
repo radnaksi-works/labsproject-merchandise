@@ -187,7 +187,10 @@ function mapRowToOrder(row: SupabaseOrderRow): StoredOrder {
   };
 }
 
-function getSupabaseHeaders(serviceKey: string, extra?: Record<string, string>): Record<string, string> {
+function getSupabaseHeaders(
+  serviceKey: string,
+  extra?: Record<string, string>,
+): Record<string, string> {
   const headers: Record<string, string> = {
     apikey: serviceKey,
     ...(extra ?? {}),
@@ -221,15 +224,38 @@ export async function listOrders(): Promise<readonly StoredOrder[]> {
   return rows.map(mapRowToOrder);
 }
 
-export async function upsertOrder(order: StoredOrder): Promise<void> {
+export async function getOrderByCode(orderCode: string): Promise<StoredOrder | null> {
   const supa = getSupabaseConfig();
   if (!supa) {
-    const idx = PREVIEW_ORDERS.findIndex((o) => o.orderCode === order.orderCode);
-    if (idx >= 0) {
-      PREVIEW_ORDERS[idx] = order;
-    } else {
-      PREVIEW_ORDERS.unshift(order);
+    return PREVIEW_ORDERS.find((o) => o.orderCode === orderCode) ?? null;
+  }
+
+  const response = await fetch(
+    `${supa.url}/rest/v1/wisperia_orders?order_code=eq.${encodeURIComponent(orderCode)}&select=*&limit=1`,
+    {
+      headers: getSupabaseHeaders(supa.serviceKey),
+    },
+  );
+
+  if (!response.ok) {
+    const text = await response.text();
+    console.error('Supabase getOrderByCode failed:', response.status, text);
+    throw new Error('Failed to read order from database.');
+  }
+
+  const rows = (await response.json()) as SupabaseOrderRow[];
+  const first = rows[0];
+  return first ? mapRowToOrder(first) : null;
+}
+
+export async function createOrder(order: StoredOrder): Promise<void> {
+  const supa = getSupabaseConfig();
+  if (!supa) {
+    const exists = PREVIEW_ORDERS.some((o) => o.orderCode === order.orderCode);
+    if (exists) {
+      throw new Error('Order code already exists.');
     }
+    PREVIEW_ORDERS.unshift(order);
     return;
   }
 
@@ -237,7 +263,7 @@ export async function upsertOrder(order: StoredOrder): Promise<void> {
     method: 'POST',
     headers: getSupabaseHeaders(supa.serviceKey, {
       'Content-Type': 'application/json',
-      Prefer: 'resolution=merge-duplicates',
+      Prefer: 'return=minimal',
     }),
     body: JSON.stringify({
       order_code: order.orderCode,
@@ -258,7 +284,8 @@ export async function upsertOrder(order: StoredOrder): Promise<void> {
 
   if (!response.ok) {
     const text = await response.text();
-    console.error('Supabase upsertOrder failed:', response.status, text);
+    console.error('Supabase createOrder failed:', response.status, text);
+    throw new Error('Unable to record order in database.');
   }
 }
 
@@ -316,7 +343,7 @@ export async function updateOrderStatus(
   if (!response.ok) {
     const text = await response.text();
     console.error('Supabase updateOrderStatus failed:', response.status, text);
-    return null;
+    throw new Error('Failed to update order in database.');
   }
 
   const rows = (await response.json()) as SupabaseOrderRow[];

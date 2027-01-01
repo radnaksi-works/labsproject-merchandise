@@ -11,6 +11,10 @@ export type MidtransInitResult =
   | {
       readonly mode: 'midtrans-preview';
       readonly orderCode: string;
+    }
+  | {
+      readonly mode: 'error';
+      readonly message: string;
     };
 
 interface MidtransSnapCallbacks {
@@ -31,24 +35,23 @@ declare global {
 }
 
 export async function requestMidtransCheckout(
-  orderCode: string,
   customer: CheckoutCustomer,
   items: readonly CartLine[],
 ): Promise<MidtransInitResult> {
   try {
     const response = await fetch('/api/midtrans/token', {
       method: 'POST',
+      credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ orderCode, customer, items }),
+      body: JSON.stringify({ customer, items }),
     });
-
-    if (!response.ok) {
-      return { mode: 'midtrans-preview', orderCode };
-    }
 
     const contentType = response.headers.get('content-type') ?? '';
     if (!contentType.includes('application/json')) {
-      return { mode: 'midtrans-preview', orderCode };
+      return {
+        mode: 'error',
+        message: 'Checkout service returned an unexpected response. Please try again.',
+      };
     }
 
     const data = (await response.json()) as {
@@ -57,21 +60,39 @@ export async function requestMidtransCheckout(
       readonly token?: string;
       readonly clientKey?: string;
       readonly isProduction?: boolean;
+      readonly error?: string;
     };
 
-    if (data.mode === 'midtrans-live' && data.token && data.clientKey) {
+    if (!response.ok) {
+      return {
+        mode: 'error',
+        message: data.error ?? 'Unable to start checkout right now. Please try again.',
+      };
+    }
+
+    if (data.mode === 'midtrans-live' && data.token && data.clientKey && data.orderCode) {
       return {
         mode: 'midtrans-live',
-        orderCode: data.orderCode ?? orderCode,
+        orderCode: data.orderCode,
         token: data.token,
         clientKey: data.clientKey,
         isProduction: Boolean(data.isProduction),
       };
     }
 
-    return { mode: 'midtrans-preview', orderCode: data.orderCode ?? orderCode };
+    if (data.mode === 'midtrans-preview' && data.orderCode) {
+      return { mode: 'midtrans-preview', orderCode: data.orderCode };
+    }
+
+    return {
+      mode: 'error',
+      message: 'Checkout could not be initialized. Please try again.',
+    };
   } catch {
-    return { mode: 'midtrans-preview', orderCode };
+    return {
+      mode: 'error',
+      message: 'Network error while connecting to checkout. Please try again.',
+    };
   }
 }
 

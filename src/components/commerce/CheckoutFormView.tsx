@@ -98,10 +98,10 @@ export function CheckoutFormView() {
       noValidate
     >
       <div className="space-y-1">
-        <p className="font-mono-meta text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--color-ink-muted)]">
-          Step 1 of 2 · Buyer &amp; Pickup Details
+        <p className="font-mono-meta text-xs text-[var(--color-ink-muted)]">
+          Step 1 of 2 · Buyer &amp; pickup details
         </p>
-        <p className="text-xs font-light leading-relaxed text-[var(--color-ink-muted)]">
+        <p className="text-xs leading-relaxed text-[var(--color-ink-muted)]">
           Enter your details for PO 1 order tracking and Midtrans receipt confirmation.
         </p>
       </div>
@@ -109,19 +109,19 @@ export function CheckoutFormView() {
       {errorMessage ? (
         <div
           role="alert"
-          className="border border-[#1A2C5E] bg-[#FBE773] px-3.5 py-2.5 text-xs font-medium text-[#1A2C5E]"
+          className="border border-[#1A2C5E] bg-[#FBE773] px-4 py-3 text-xs font-medium text-[#1A2C5E]"
         >
           {errorMessage}
         </div>
       ) : null}
 
-      <div className="space-y-3.5">
+      <div className="space-y-4">
         <div className="space-y-1">
           <label
             htmlFor="checkout-name"
-            className="font-mono-meta block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1A2C5E]"
+            className="block text-xs font-medium text-[#1A2C5E]"
           >
-            Full Name *
+            Full name *
           </label>
           <input
             id="checkout-name"
@@ -131,16 +131,16 @@ export function CheckoutFormView() {
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="Raka Pratama"
-            className="w-full border border-[#1A2C5E] bg-[#FFFFFF] px-3 py-2.5 text-sm text-[#1A2C5E] placeholder:text-[var(--color-ink-muted)]/60 focus:bg-[#F4F4F2] focus:outline-none"
+            className="h-10 w-full border border-[var(--color-border-hover)] bg-[#FFFFFF] px-3 text-sm text-[#1A2C5E] placeholder:text-[var(--color-ink-muted)]/60 focus:border-[#1A2C5E]"
           />
         </div>
 
         <div className="space-y-1">
           <label
             htmlFor="checkout-email"
-            className="font-mono-meta block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1A2C5E]"
+            className="block text-xs font-medium text-[#1A2C5E]"
           >
-            Email Address *
+            Email address *
           </label>
           <input
             id="checkout-email"
@@ -150,7 +150,7 @@ export function CheckoutFormView() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="raka@email.com"
-            className="w-full border border-[#1A2C5E] bg-[#FFFFFF] px-3 py-2.5 text-sm text-[#1A2C5E] placeholder:text-[var(--color-ink-muted)]/60 focus:bg-[#F4F4F2] focus:outline-none"
+            className="h-10 w-full border border-[var(--color-border-hover)] bg-[#FFFFFF] px-3 text-sm text-[#1A2C5E] placeholder:text-[var(--color-ink-muted)]/60 focus:border-[#1A2C5E]"
           />
         </div>
 
@@ -158,9 +158,9 @@ export function CheckoutFormView() {
           <div className="space-y-1">
             <label
               htmlFor="checkout-phone"
-              className="font-mono-meta block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1A2C5E]"
+              className="block text-xs font-medium text-[#1A2C5E]"
             >
-              Phone Number *
+              Phone number *
             </label>
             <input
               id="checkout-phone"
@@ -170,16 +170,16 @@ export function CheckoutFormView() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="081234567890"
-              className="font-mono-meta w-full border border-[#1A2C5E] bg-[#FFFFFF] px-3 py-2.5 text-sm text-[#1A2C5E] placeholder:text-[var(--color-ink-muted)]/60 focus:bg-[#F4F4F2] focus:outline-none"
+              className="font-mono-meta h-10 w-full border border-[var(--color-border-hover)] bg-[#FFFFFF] px-3 text-sm text-[#1A2C5E] placeholder:text-[var(--color-ink-muted)]/60 focus:border-[#1A2C5E]"
             />
           </div>
 
           <div className="space-y-1">
             <label
               htmlFor="checkout-ig"
-              className="font-mono-meta block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1A2C5E]"
+              className="block text-xs font-medium text-[#1A2C5E]"
             >
-              Instagram (Optional)
+              Instagram (optional)
             </label>
             <input
               id="checkout-ig"
@@ -187,38 +187,36 @@ export function CheckoutFormView() {
               value={instagram}
               onChange={(e) => setInstagram(e.target.value)}
               placeholder="@username"
-              className="w-full border border-[#1A2C5E] bg-[#FFFFFF] px-3 py-2.5 text-sm text-[#1A2C5E] placeholder:text-[var(--color-ink-muted)]/60 focus:bg-[#F4F4F2] focus:outline-none"
+              className="h-10 w-full border border-[var(--color-border-hover)] bg-[#FFFFFF] px-3 text-sm text-[#1A2C5E] placeholder:text-[var(--color-ink-muted)]/60 focus:border-[#1A2C5E]"
             />
           </div>
         </div>
       </div>
 
-      <fieldset className="space-y-2.5">
-        <legend className="font-mono-meta text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1A2C5E]">
-          Fulfillment Option · Rp 0 at Checkout
+      <fieldset className="space-y-3">
+        <legend className="text-xs font-medium text-[#1A2C5E]">
+          Fulfillment · Rp 0 at checkout
         </legend>
 
-        <div className="grid grid-cols-1 gap-2.5">
+        <div className="grid grid-cols-1 gap-2">
           <button
             type="button"
             aria-pressed={fulfillment === 'pickup'}
             onClick={() => setFulfillment('pickup')}
-            className={`flex items-start gap-3 border border-[#1A2C5E] p-3.5 text-left transition-colors ${
+            className={`flex items-start gap-3 border p-4 text-left transition-colors duration-150 ${
               fulfillment === 'pickup'
-                ? 'bg-[#1A2C5E] text-[#FFFFFF]'
-                : 'bg-[#FFFFFF] text-[#1A2C5E] hover:bg-[#F4F4F2]'
+                ? 'border-[#1A2C5E] bg-[#1A2C5E] text-[#FFFFFF]'
+                : 'border-[var(--color-border-hover)] bg-[#FFFFFF] text-[#1A2C5E] hover:border-[#1A2C5E]'
             }`}
           >
-            <Store className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <div className="min-w-0 flex-1 space-y-0.5">
+            <Store className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <div className="min-w-0 flex-1 space-y-1">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-[0.1em]">
-                  Self-Pickup (School / Venue)
-                </span>
-                <span className="font-mono-meta text-xs font-semibold">Rp 0</span>
+                <span className="text-xs font-medium">Self-pickup (school or venue)</span>
+                <span className="font-mono-meta text-xs font-medium">Rp 0</span>
               </div>
               <p
-                className={`text-xs font-light leading-relaxed ${
+                className={`text-xs leading-relaxed ${
                   fulfillment === 'pickup' ? 'text-[#FFFFFF]/80' : 'text-[var(--color-ink-muted)]'
                 }`}
               >
@@ -231,22 +229,20 @@ export function CheckoutFormView() {
             type="button"
             aria-pressed={fulfillment === 'buyer-courier'}
             onClick={() => setFulfillment('buyer-courier')}
-            className={`flex items-start gap-3 border border-[#1A2C5E] p-3.5 text-left transition-colors ${
+            className={`flex items-start gap-3 border p-4 text-left transition-colors duration-150 ${
               fulfillment === 'buyer-courier'
-                ? 'bg-[#1A2C5E] text-[#FFFFFF]'
-                : 'bg-[#FFFFFF] text-[#1A2C5E] hover:bg-[#F4F4F2]'
+                ? 'border-[#1A2C5E] bg-[#1A2C5E] text-[#FFFFFF]'
+                : 'border-[var(--color-border-hover)] bg-[#FFFFFF] text-[#1A2C5E] hover:border-[#1A2C5E]'
             }`}
           >
-            <Truck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <div className="min-w-0 flex-1 space-y-0.5">
+            <Truck className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <div className="min-w-0 flex-1 space-y-1">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-[0.1em]">
-                  Buyer-Arranged Courier
-                </span>
-                <span className="font-mono-meta text-xs font-semibold">Rp 0</span>
+                <span className="text-xs font-medium">Self-booked courier</span>
+                <span className="font-mono-meta text-xs font-medium">Rp 0</span>
               </div>
               <p
-                className={`text-xs font-light leading-relaxed ${
+                className={`text-xs leading-relaxed ${
                   fulfillment === 'buyer-courier'
                     ? 'text-[#FFFFFF]/80'
                     : 'text-[var(--color-ink-muted)]'
@@ -261,11 +257,11 @@ export function CheckoutFormView() {
         <div className="space-y-1 pt-1">
           <label
             htmlFor="checkout-note"
-            className="font-mono-meta block text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--color-ink-muted)]"
+            className="block text-xs text-[var(--color-ink-muted)]"
           >
             {fulfillment === 'pickup'
-              ? 'Class / Batch / Affiliation (Optional)'
-              : 'Delivery Area / Courier Note (Optional)'}
+              ? 'Class, batch, or affiliation (optional)'
+              : 'Delivery area or courier note (optional)'}
           </label>
           <input
             id="checkout-note"
@@ -275,54 +271,52 @@ export function CheckoutFormView() {
             placeholder={
               fulfillment === 'pickup'
                 ? 'XI MIPA 2 / Alumni / Public'
-                : 'e.g. South Jakarta, will book GoSend'
+                : 'South Jakarta, GoSend'
             }
-            className="w-full border border-[var(--color-border)] bg-[#F4F4F2] px-3 py-2 text-xs text-[#1A2C5E] placeholder:text-[var(--color-ink-muted)]/60 focus:border-[#1A2C5E] focus:bg-[#FFFFFF] focus:outline-none"
+            className="h-9 w-full border border-[var(--color-border)] bg-[#F4F4F2] px-3 text-xs text-[#1A2C5E] placeholder:text-[var(--color-ink-muted)]/60 focus:border-[#1A2C5E] focus:bg-[#FFFFFF]"
           />
         </div>
       </fieldset>
 
-      <div className="space-y-2 border border-[#1A2C5E] bg-[#F4F4F2] p-4">
+      <div className="space-y-2 border border-[var(--color-border)] bg-[#F4F4F2] p-4">
         <div className="font-mono-meta flex justify-between text-xs text-[var(--color-ink-muted)]">
           <span>Merchandise ({totalCount} {totalCount === 1 ? 'item' : 'items'})</span>
           <span>{formatIdr(subtotalIdr)}</span>
         </div>
         <div className="font-mono-meta flex justify-between text-xs text-[var(--color-ink-muted)]">
-          <span>{fulfillment === 'pickup' ? 'Self-Pickup' : 'Buyer-Arranged Courier'}</span>
+          <span>{fulfillment === 'pickup' ? 'Self-pickup' : 'Self-booked courier'}</span>
           <span>Rp 0</span>
         </div>
-        <div className="flex items-baseline justify-between border-t border-[var(--color-border)] pt-2.5">
-          <span className="font-mono-meta text-xs font-semibold uppercase tracking-[0.12em] text-[#1A2C5E]">
-            Total Due
-          </span>
+        <div className="flex items-baseline justify-between border-t border-[var(--color-border)] pt-2">
+          <span className="text-xs font-medium text-[#1A2C5E]">Total due</span>
           <span className="font-mono-meta text-lg font-semibold text-[#1A2C5E]">
             {formatIdr(subtotalIdr)}
           </span>
         </div>
       </div>
 
-      <div className="mt-auto space-y-2.5 pt-1">
+      <div className="mt-auto space-y-3 pt-1">
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex w-full items-center justify-center gap-2 border border-[#1A2C5E] bg-[#1A2C5E] py-3.5 text-xs font-medium uppercase tracking-[0.16em] text-[#FFFFFF] transition-colors hover:bg-[#FBE773] hover:text-[#1A2C5E] disabled:opacity-60"
+          className="inline-flex h-12 w-full items-center justify-center gap-2 border border-[#1A2C5E] bg-[#1A2C5E] text-sm font-medium text-[#FFFFFF] transition-colors duration-150 hover:bg-[#FBE773] hover:text-[#1A2C5E] disabled:opacity-60"
         >
-          <span>{isSubmitting ? 'Connecting to Midtrans...' : 'Pay with Midtrans'}</span>
-          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          <span>{isSubmitting ? 'Connecting to Midtrans' : 'Pay with Midtrans'}</span>
+          <ArrowUpRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
         </button>
 
-        <div className="flex items-center justify-center gap-1.5 text-[11px] text-[var(--color-ink-muted)]">
-          <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>QRIS · Mandiri / BNI / BRI / Permata VA · GoPay · ShopeePay</span>
+        <div className="flex items-center justify-center gap-2 text-xs text-[var(--color-ink-muted)]">
+          <ShieldCheck className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+          <span>QRIS · Mandiri / BNI / BRI / Permata VA · GoPay</span>
         </div>
 
         <button
           type="button"
           onClick={returnToBag}
-          className="font-mono-meta inline-flex w-full items-center justify-center gap-1.5 py-2 text-xs uppercase tracking-[0.1em] text-[var(--color-ink-muted)] underline underline-offset-4 hover:text-[#1A2C5E]"
+          className="inline-flex w-full items-center justify-center gap-2 py-2 text-xs text-[var(--color-ink-muted)] underline underline-offset-4 hover:text-[#1A2C5E]"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Back to Bag</span>
+          <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+          <span>Back to bag</span>
         </button>
       </div>
     </form>

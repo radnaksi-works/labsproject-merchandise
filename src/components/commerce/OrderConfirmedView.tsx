@@ -37,7 +37,7 @@ export function OrderConfirmedView({
       `WISPERIA PO 1 Order Receipt (${mode === 'midtrans-live' ? 'LIVE' : 'PREVIEW'})`,
       `Order Ref: ${orderCode}`,
       `Buyer: ${customer.fullName} (${customer.phone})`,
-      `Fulfillment: ${customer.fulfillment === 'pickup' ? 'Self-Pickup (School/Venue)' : 'Buyer-Arranged Courier'}`,
+      `Fulfillment: ${customer.fulfillment === 'pickup' ? 'Self-pickup (school or venue)' : 'Self-booked courier'}`,
       `Paid Via: ${paidViaLabel}`,
       `Total: ${formatIdr(totalIdr)}`,
       ...lines,
@@ -64,23 +64,23 @@ export function OrderConfirmedView({
     <div className="flex flex-1 flex-col gap-5 overflow-y-auto bg-[#FFFFFF] p-5 text-[#1A2C5E]">
       <div className="border border-[#1A2C5E] bg-[#FBE773] p-4 text-[#1A2C5E]">
         <div className="flex items-center gap-2">
-          <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
-          <p className="font-mono-meta text-xs font-semibold uppercase tracking-[0.16em]">
+          <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+          <p className="font-mono-meta text-xs font-semibold">
             {mode === 'midtrans-live'
-              ? 'Payment Confirmed'
-              : 'Payment Confirmed · Sandbox Preview'}
+              ? 'Payment confirmed'
+              : 'Payment confirmed · Sandbox preview'}
           </p>
         </div>
-        <p className="mt-1.5 text-xs leading-relaxed">
+        <p className="mt-2 text-xs leading-relaxed">
           {mode === 'midtrans-live'
             ? 'Your WISPERIA PO 1 order is recorded. Keep your Order Ref below for pickup or courier verification.'
-            : 'Simulated Midtrans settlement completed. This shows the exact confirmation screen buyers will receive once live keys are connected.'}
+            : 'Simulated Midtrans settlement completed. This shows the confirmation screen buyers receive once live keys are connected.'}
         </p>
       </div>
 
-      <dl className="space-y-2 border border-[#1A2C5E] bg-[#F4F4F2] p-4 text-xs">
+      <dl className="space-y-2 border border-[var(--color-border)] bg-[#F4F4F2] p-4 text-xs">
         <div className="font-mono-meta flex justify-between gap-3">
-          <dt className="text-[var(--color-ink-muted)]">Order Ref</dt>
+          <dt className="text-[var(--color-ink-muted)]">Order ref</dt>
           <dd className="font-semibold text-[#1A2C5E]">{orderCode}</dd>
         </div>
         <div className="font-mono-meta flex justify-between gap-3">
@@ -88,36 +88,36 @@ export function OrderConfirmedView({
           <dd className="font-medium text-[#1A2C5E]">{paidViaLabel}</dd>
         </div>
         <div className="font-mono-meta flex justify-between gap-3">
-          <dt className="text-[var(--color-ink-muted)]">Total Paid</dt>
+          <dt className="text-[var(--color-ink-muted)]">Total paid</dt>
           <dd className="font-semibold text-[#1A2C5E]">{formatIdr(totalIdr)}</dd>
         </div>
         <div className="flex justify-between gap-3 border-t border-[var(--color-border)] pt-2">
-          <dt className="font-mono-meta text-[var(--color-ink-muted)]">Buyer</dt>
+          <dt className="text-[var(--color-ink-muted)]">Buyer</dt>
           <dd className="text-right font-medium text-[#1A2C5E]">{customer.fullName}</dd>
         </div>
         <div className="flex justify-between gap-3">
-          <dt className="font-mono-meta text-[var(--color-ink-muted)]">Contact</dt>
+          <dt className="text-[var(--color-ink-muted)]">Contact</dt>
           <dd className="font-mono-meta text-right text-[#1A2C5E]">{customer.phone}</dd>
         </div>
         <div className="flex justify-between gap-3">
-          <dt className="font-mono-meta text-[var(--color-ink-muted)]">Fulfillment</dt>
+          <dt className="text-[var(--color-ink-muted)]">Fulfillment</dt>
           <dd className="text-right font-medium text-[#1A2C5E]">
             {customer.fulfillment === 'pickup'
-              ? 'Self-Pickup (School / Venue)'
-              : 'Buyer-Arranged Courier'}
+              ? 'Self-pickup (school or venue)'
+              : 'Self-booked courier'}
           </dd>
         </div>
         {customer.pickupNote ? (
           <div className="flex justify-between gap-3">
-            <dt className="font-mono-meta text-[var(--color-ink-muted)]">Note</dt>
+            <dt className="text-[var(--color-ink-muted)]">Note</dt>
             <dd className="text-right text-[#1A2C5E]">{customer.pickupNote}</dd>
           </div>
         ) : null}
       </dl>
 
       <div className="space-y-2 border border-[var(--color-border)] p-4">
-        <p className="font-mono-meta text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-ink-muted)]">
-          Items Ordered
+        <p className="font-mono-meta text-xs text-[var(--color-ink-muted)]">
+          Items ordered
         </p>
         <ul className="divide-y divide-[var(--color-border)] text-xs">
           {items.map((line) => {
@@ -131,7 +131,7 @@ export function OrderConfirmedView({
                 <span className="truncate font-medium text-[#1A2C5E]">
                   {product.name} · {line.size} × {line.quantity}
                 </span>
-                <span className="font-mono-meta shrink-0 font-semibold text-[#1A2C5E]">
+                <span className="font-mono-meta shrink-0 font-medium text-[#1A2C5E]">
                   {formatIdr(lineTotal)}
                 </span>
               </li>
@@ -140,31 +140,31 @@ export function OrderConfirmedView({
         </ul>
       </div>
 
-      <p className="text-xs font-light leading-relaxed text-[var(--color-ink-muted)]">
+      <p className="text-xs leading-relaxed text-[var(--color-ink-muted)]">
         {customer.fulfillment === 'pickup'
           ? 'Show your Order Ref at the LABSPROJECT 2027 pickup desk when PO 1 distribution opens.'
           : 'When PO 1 is ready, our committee will share the pickup time window and school pin via @labs.project so you can book your courier with this Order Ref.'}
       </p>
 
-      <div className="mt-auto space-y-2.5 pt-2">
+      <div className="mt-auto space-y-2 pt-2">
         <button
           type="button"
           onClick={() => {
             void handleCopySummary();
           }}
-          className="font-mono-meta inline-flex w-full items-center justify-center gap-2 border border-[#1A2C5E] bg-[#FFFFFF] py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#1A2C5E] transition-colors hover:bg-[#F4F4F2]"
+          className="inline-flex h-10 w-full items-center justify-center gap-2 border border-[var(--color-border-hover)] bg-[#FFFFFF] text-xs font-medium text-[#1A2C5E] transition-colors duration-150 hover:border-[#1A2C5E] hover:bg-[#F4F4F2]"
         >
           {copyStatus === 'copied' ? (
             <>
-              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Receipt Copied</span>
+              <Check className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+              <span>Receipt copied</span>
             </>
           ) : copyStatus === 'failed' ? (
-            <span>Copy Failed</span>
+            <span>Copy failed</span>
           ) : (
             <>
-              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Copy Order Receipt</span>
+              <Copy className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+              <span>Copy order receipt</span>
             </>
           )}
         </button>
@@ -172,9 +172,9 @@ export function OrderConfirmedView({
         <button
           type="button"
           onClick={handleFinish}
-          className="w-full border border-[#1A2C5E] bg-[#1A2C5E] py-3.5 text-xs font-medium uppercase tracking-[0.16em] text-[#FFFFFF] transition-colors hover:bg-[#FBE773] hover:text-[#1A2C5E]"
+          className="h-12 w-full border border-[#1A2C5E] bg-[#1A2C5E] text-sm font-medium text-[#FFFFFF] transition-colors duration-150 hover:bg-[#FBE773] hover:text-[#1A2C5E]"
         >
-          Done · Back to Store
+          Done · Back to store
         </button>
       </div>
     </div>

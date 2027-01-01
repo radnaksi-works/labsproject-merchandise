@@ -7,7 +7,7 @@ export function MarqueeStrip() {
       className="overflow-hidden border-y border-[#1A2C5E] bg-[#FBE773] py-3 text-[#1A2C5E]"
       aria-label="WISPERIA edition marquee"
     >
-      <div className="marquee-track text-xs font-medium uppercase tracking-[0.22em] sm:text-sm">
+      <div className="marquee-track text-xs font-medium uppercase tracking-[0.14em]">
         <span className="px-3">{repeated}</span>
         <span className="px-3" aria-hidden="true">
           {repeated}

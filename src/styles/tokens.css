@@ -4,15 +4,18 @@
   --color-canvas: #ffffff;
   --color-canvas-alt: #f4f4f2;
   --color-mockup-mat: #f4f4f2;
+  --color-mat-hover: #ecece8;
   --color-ink: #1a2c5e;
   --color-ink-muted: #4a587a;
-  --color-border: rgba(26, 44, 94, 0.16);
+  --color-border: rgba(26, 44, 94, 0.12);
+  --color-border-hover: rgba(26, 44, 94, 0.28);
   --color-border-strong: #1a2c5e;
   --color-signature: #fbe773;
   --color-signature-deep: #ffd250;
   --color-night-glow: #46559a;
   --color-periwinkle: #b3b7e1;
   --color-blush: #ff7d9b;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
@@ -31,6 +34,11 @@
     overflow-x: hidden;
   }
 
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
   ::selection {
     background-color: var(--color-signature);
     color: var(--color-ink);
@@ -40,11 +48,6 @@
 .font-mono-meta {
   font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
   font-variant-numeric: tabular-nums;
-}
-
-.vertical-label {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
 }
 
 @keyframes wisperia-marquee {
@@ -77,7 +80,7 @@
 
 .preloader-progress-bar {
   transform-origin: left center;
-  animation: wisperia-loader-bar 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: wisperia-loader-bar 1.15s var(--ease-out) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

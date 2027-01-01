@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, Copy, QrCode, Smartphone, Wallet } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Check, Copy, QrCode, Smartphone, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { formatIdr } from '../../lib/currency';
 import { useCart } from '../../state/cart';
@@ -59,7 +59,7 @@ function MidtransQrisSvg() {
   return (
     <svg
       viewBox="0 0 150 150"
-      className="h-36 w-36 border border-[#1A2C5E] bg-[#FFFFFF] p-2"
+      className="h-36 w-36 border border-[var(--color-border)] bg-[#FFFFFF] p-2"
       role="img"
       aria-label="Midtrans sandbox QRIS preview code"
     >
@@ -130,34 +130,32 @@ export function MidtransPaymentView({
 
   return (
     <div className="flex flex-1 flex-col gap-5 overflow-y-auto bg-[#FFFFFF] p-5 text-[#1A2C5E]">
-      <div className="border border-[#1A2C5E] bg-[#FBE773] p-3.5 text-[#1A2C5E]">
-        <p className="font-mono-meta text-[11px] font-semibold uppercase tracking-[0.16em]">
-          Midtrans Snap · Sandbox Preview
+      <div className="border border-[var(--color-border)] bg-[#F4F4F2] p-4 text-[#1A2C5E]">
+        <p className="font-mono-meta text-xs font-medium">
+          Midtrans Snap · Sandbox preview
         </p>
-        <p className="mt-1 text-xs leading-relaxed">
-          Interactive Midtrans checkout preview for BPH and OTM review. No real funds are charged until live Midtrans keys are added in Vercel.
+        <p className="mt-1 text-xs leading-relaxed text-[var(--color-ink-muted)]">
+          Interactive checkout preview. No real funds are charged until live Midtrans keys are active.
         </p>
       </div>
 
       <div className="space-y-2 border-b border-[var(--color-border)] pb-4">
         <div className="font-mono-meta flex items-center justify-between text-xs">
-          <span className="text-[var(--color-ink-muted)]">Order Ref</span>
+          <span className="text-[var(--color-ink-muted)]">Order ref</span>
           <span className="font-semibold text-[#1A2C5E]">{orderCode}</span>
         </div>
-        <div className="font-mono-meta flex items-center justify-between text-xs">
+        <div className="flex items-center justify-between text-xs">
           <span className="text-[var(--color-ink-muted)]">Buyer</span>
           <span className="truncate font-medium text-[#1A2C5E]">{customer.fullName}</span>
         </div>
-        <div className="font-mono-meta flex items-center justify-between text-xs">
+        <div className="flex items-center justify-between text-xs">
           <span className="text-[var(--color-ink-muted)]">Fulfillment</span>
           <span className="font-medium text-[#1A2C5E]">
-            {customer.fulfillment === 'pickup' ? 'Self-Pickup' : 'Buyer-Arranged Courier'}
+            {customer.fulfillment === 'pickup' ? 'Self-pickup' : 'Self-booked courier'}
           </span>
         </div>
         <div className="flex items-baseline justify-between pt-2">
-          <span className="font-mono-meta text-xs uppercase text-[var(--color-ink-muted)]">
-            Total Due
-          </span>
+          <span className="text-xs text-[var(--color-ink-muted)]">Total due</span>
           <span className="font-mono-meta text-2xl font-semibold text-[#1A2C5E]">
             {formatIdr(totalIdr)}
           </span>
@@ -165,7 +163,7 @@ export function MidtransPaymentView({
       </div>
 
       <div
-        className="grid grid-cols-3 border border-[#1A2C5E]"
+        className="grid grid-cols-3 border border-[var(--color-border-hover)]"
         role="group"
         aria-label="Midtrans payment channel"
       >
@@ -173,61 +171,61 @@ export function MidtransPaymentView({
           type="button"
           aria-pressed={channel === 'qris'}
           onClick={() => setMidtransChannel('qris')}
-          className={`font-mono-meta inline-flex items-center justify-center gap-1.5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors ${
+          className={`inline-flex h-10 items-center justify-center gap-2 text-xs font-medium transition-colors duration-150 ${
             channel === 'qris'
               ? 'bg-[#1A2C5E] text-[#FFFFFF]'
               : 'bg-[#FFFFFF] text-[#1A2C5E] hover:bg-[#F4F4F2]'
           }`}
         >
-          <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
+          <QrCode className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
           <span>QRIS</span>
         </button>
         <button
           type="button"
           aria-pressed={channel === 'va'}
           onClick={() => setMidtransChannel('va')}
-          className={`font-mono-meta inline-flex items-center justify-center gap-1.5 border-l border-[#1A2C5E] py-2.5 text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors ${
+          className={`inline-flex h-10 items-center justify-center gap-2 border-l border-[var(--color-border-hover)] text-xs font-medium transition-colors duration-150 ${
             channel === 'va'
               ? 'bg-[#1A2C5E] text-[#FFFFFF]'
               : 'bg-[#FFFFFF] text-[#1A2C5E] hover:bg-[#F4F4F2]'
           }`}
         >
-          <Wallet className="h-3.5 w-3.5" aria-hidden="true" />
+          <Wallet className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
           <span>Bank VA</span>
         </button>
         <button
           type="button"
           aria-pressed={channel === 'ewallet'}
           onClick={() => setMidtransChannel('ewallet')}
-          className={`font-mono-meta inline-flex items-center justify-center gap-1.5 border-l border-[#1A2C5E] py-2.5 text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors ${
+          className={`inline-flex h-10 items-center justify-center gap-2 border-l border-[var(--color-border-hover)] text-xs font-medium transition-colors duration-150 ${
             channel === 'ewallet'
               ? 'bg-[#1A2C5E] text-[#FFFFFF]'
               : 'bg-[#FFFFFF] text-[#1A2C5E] hover:bg-[#F4F4F2]'
           }`}
         >
-          <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+          <Smartphone className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
           <span>E-Wallet</span>
         </button>
       </div>
 
       {channel === 'qris' ? (
-        <div className="flex flex-col items-center gap-3 border border-[#1A2C5E] bg-[#F4F4F2] p-5 text-center">
+        <div className="flex flex-col items-center gap-3 border border-[var(--color-border)] bg-[#F4F4F2] p-5 text-center">
           <div className="space-y-1">
-            <span className="font-mono-meta inline-block border border-[#1A2C5E] bg-[#FBE773] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#1A2C5E]">
-              Recommended · Instant Verification
-            </span>
-            <p className="font-mono-meta text-xs font-semibold uppercase tracking-[0.12em] text-[#1A2C5E]">
+            <p className="font-mono-meta text-xs text-[var(--color-ink-muted)]">
+              Instant verification · QRIS
+            </p>
+            <p className="text-xs font-semibold text-[#1A2C5E]">
               LABSPROJECT 2027 WISPERIA
             </p>
           </div>
           <MidtransQrisSvg />
-          <p className="max-w-xs text-xs font-light leading-relaxed text-[var(--color-ink-muted)]">
+          <p className="max-w-xs text-xs leading-relaxed text-[var(--color-ink-muted)]">
             Scan using BCA mobile, myBCA, GoPay, OVO, DANA, or Livin&apos;. Payment confirms automatically through Midtrans.
           </p>
         </div>
       ) : channel === 'va' ? (
-        <div className="space-y-3.5 border border-[#1A2C5E] bg-[#F4F4F2] p-4">
-          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+        <div className="space-y-3 border border-[var(--color-border)] bg-[#F4F4F2] p-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {VA_BANKS.map((bank) => {
               const active = bank.id === activeBank.id;
               return (
@@ -236,10 +234,10 @@ export function MidtransPaymentView({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setMidtransVaBank(bank.id)}
-                  className={`font-mono-meta border border-[#1A2C5E] py-1.5 text-[11px] font-semibold uppercase transition-colors ${
+                  className={`font-mono-meta h-8 border text-xs font-medium transition-colors duration-150 ${
                     active
-                      ? 'bg-[#1A2C5E] text-[#FFFFFF]'
-                      : 'bg-[#FFFFFF] text-[#1A2C5E] hover:bg-[#FBE773]'
+                      ? 'border-[#1A2C5E] bg-[#1A2C5E] text-[#FFFFFF]'
+                      : 'border-[var(--color-border-hover)] bg-[#FFFFFF] text-[#1A2C5E] hover:border-[#1A2C5E]'
                   }`}
                 >
                   {bank.label}
@@ -248,12 +246,12 @@ export function MidtransPaymentView({
             })}
           </div>
 
-          <div className="space-y-2 border border-[var(--color-border)] bg-[#FFFFFF] p-3.5">
-            <span className="font-mono-meta text-[11px] uppercase tracking-[0.12em] text-[var(--color-ink-muted)]">
-              {activeBank.label} Virtual Account (Sandbox)
+          <div className="space-y-2 border border-[var(--color-border)] bg-[#FFFFFF] p-4">
+            <span className="font-mono-meta text-xs text-[var(--color-ink-muted)]">
+              {activeBank.label} Virtual Account (sandbox)
             </span>
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono-meta text-base font-semibold tracking-wider text-[#1A2C5E]">
+              <span className="font-mono-meta text-base font-semibold text-[#1A2C5E]">
                 {mockVaNumber}
               </span>
               <button
@@ -261,36 +259,36 @@ export function MidtransPaymentView({
                 onClick={() => {
                   void handleCopyVa();
                 }}
-                className="font-mono-meta inline-flex items-center gap-1 border border-[#1A2C5E] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium uppercase text-[#1A2C5E] transition-colors hover:bg-[#1A2C5E] hover:text-[#FFFFFF]"
+                className="inline-flex h-8 items-center gap-1 border border-[var(--color-border-hover)] bg-[#FFFFFF] px-3 text-xs font-medium text-[#1A2C5E] transition-colors duration-150 hover:border-[#1A2C5E] hover:bg-[#1A2C5E] hover:text-[#FFFFFF]"
               >
                 {copyStatus === 'copied' ? (
                   <>
-                    <Check className="h-3 w-3" aria-hidden="true" />
+                    <Check className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                     <span>Copied</span>
                   </>
                 ) : copyStatus === 'failed' ? (
                   <span>Failed</span>
                 ) : (
                   <>
-                    <Copy className="h-3 w-3" aria-hidden="true" />
+                    <Copy className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                     <span>Copy</span>
                   </>
                 )}
               </button>
             </div>
             {activeBank.companyCode ? (
-              <p className="font-mono-meta text-[11px] text-[var(--color-ink-muted)]">
-                Biller Code: {activeBank.companyCode}
+              <p className="font-mono-meta text-xs text-[var(--color-ink-muted)]">
+                Biller code: {activeBank.companyCode}
               </p>
             ) : null}
           </div>
 
-          <p className="text-xs font-light leading-relaxed text-[var(--color-ink-muted)]">
+          <p className="text-xs leading-relaxed text-[var(--color-ink-muted)]">
             BCA mobile and myBCA users can pay directly via the QRIS tab or transfer via BI-FAST.
           </p>
         </div>
       ) : (
-        <div className="space-y-3 border border-[#1A2C5E] bg-[#F4F4F2] p-4">
+        <div className="space-y-3 border border-[var(--color-border)] bg-[#F4F4F2] p-4">
           <div className="grid grid-cols-2 gap-2">
             {(['GoPay', 'ShopeePay'] as const).map((wallet) => {
               const active = selectedWallet === wallet;
@@ -300,10 +298,10 @@ export function MidtransPaymentView({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelectedWallet(wallet)}
-                  className={`font-mono-meta border border-[#1A2C5E] py-2.5 text-xs font-semibold uppercase tracking-[0.1em] transition-colors ${
+                  className={`h-10 border text-xs font-medium transition-colors duration-150 ${
                     active
-                      ? 'bg-[#1A2C5E] text-[#FFFFFF]'
-                      : 'bg-[#FFFFFF] text-[#1A2C5E] hover:bg-[#FBE773]'
+                      ? 'border-[#1A2C5E] bg-[#1A2C5E] text-[#FFFFFF]'
+                      : 'border-[var(--color-border-hover)] bg-[#FFFFFF] text-[#1A2C5E] hover:border-[#1A2C5E]'
                   }`}
                 >
                   {wallet}
@@ -311,28 +309,29 @@ export function MidtransPaymentView({
               );
             })}
           </div>
-          <p className="text-xs font-light leading-relaxed text-[var(--color-ink-muted)]">
+          <p className="text-xs leading-relaxed text-[var(--color-ink-muted)]">
             In live Midtrans Snap, selecting {selectedWallet} opens an instant app redirect or scannable QR code with automatic settlement.
           </p>
         </div>
       )}
 
-      <div className="mt-auto space-y-2.5 pt-2">
+      <div className="mt-auto space-y-2 pt-2">
         <button
           type="button"
           onClick={handleSimulateSuccess}
-          className="w-full border border-[#1A2C5E] bg-[#1A2C5E] py-3.5 text-xs font-medium uppercase tracking-[0.16em] text-[#FFFFFF] transition-colors hover:bg-[#FBE773] hover:text-[#1A2C5E]"
+          className="inline-flex h-12 w-full items-center justify-center gap-2 border border-[#1A2C5E] bg-[#1A2C5E] text-sm font-medium text-[#FFFFFF] transition-colors duration-150 hover:bg-[#FBE773] hover:text-[#1A2C5E]"
         >
-          Simulate Paid via Midtrans ↗
+          <span>Simulate paid via Midtrans</span>
+          <ArrowUpRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
         </button>
 
         <button
           type="button"
           onClick={openCustomerForm}
-          className="font-mono-meta inline-flex w-full items-center justify-center gap-1.5 border border-[#1A2C5E] bg-[#FFFFFF] py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#1A2C5E] transition-colors hover:bg-[#F4F4F2]"
+          className="inline-flex h-10 w-full items-center justify-center gap-2 border border-[var(--color-border-hover)] bg-[#FFFFFF] text-xs font-medium text-[#1A2C5E] transition-colors duration-150 hover:border-[#1A2C5E] hover:bg-[#F4F4F2]"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Edit Buyer Details</span>
+          <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+          <span>Edit buyer details</span>
         </button>
       </div>
     </div>

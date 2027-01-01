@@ -1,4 +1,4 @@
-import { Instagram, X } from 'lucide-react';
+import { ArrowUpRight, Instagram, X } from 'lucide-react';
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { BRAND } from '../../data/brand';
@@ -40,27 +40,27 @@ export function MobileNavDrawer() {
         onClick={closeOverlay}
         aria-hidden="true"
       />
-      <div className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-l border-[#1A2C5E] bg-[#FFFFFF] p-6 text-[#1A2C5E]">
+      <div className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-l border-[var(--color-border-strong)] bg-[#FFFFFF] p-6 text-[#1A2C5E]">
         <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-4">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
             <img
               src={BRAND.logoSrc}
               alt="LABSPROJECT 2027 logo"
-              width={28}
-              height={28}
-              className="h-7 w-7 shrink-0 object-contain"
+              width={32}
+              height={32}
+              className="h-8 w-8 shrink-0 object-contain"
             />
-            <span className="text-base font-semibold uppercase tracking-[0.22em]">
+            <span className="text-base font-semibold uppercase tracking-[0.18em]">
               {BRAND.wordmark}
             </span>
           </div>
           <button
             type="button"
             onClick={closeOverlay}
-            className="inline-flex h-8 w-8 items-center justify-center border border-[#1A2C5E] bg-[#FFFFFF] text-[#1A2C5E] transition-colors hover:bg-[#1A2C5E] hover:text-[#FFFFFF]"
+            className="inline-flex h-8 w-8 items-center justify-center border border-[var(--color-border-hover)] bg-[#FFFFFF] text-[#1A2C5E] transition-colors duration-150 hover:border-[#1A2C5E] hover:bg-[#1A2C5E] hover:text-[#FFFFFF]"
             aria-label="Close navigation menu"
           >
-            <X className="h-4 w-4" aria-hidden="true" />
+            <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
 
@@ -70,31 +70,33 @@ export function MobileNavDrawer() {
               key={item.to}
               to={item.to}
               onClick={closeOverlay}
-              className="py-4 text-lg font-medium uppercase tracking-[0.14em] text-[#1A2C5E] transition-colors hover:pl-1.5"
+              className="py-4 text-base font-medium text-[#1A2C5E] transition-colors duration-150 hover:text-[var(--color-ink-muted)]"
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        <div className="mt-auto flex flex-col gap-2.5 border-t border-[var(--color-border)] pt-4">
+        <div className="mt-auto flex flex-col gap-3 border-t border-[var(--color-border)] pt-4">
           <a
             href={BRAND.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-mono-meta inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-[#1A2C5E] underline underline-offset-4"
+            className="inline-flex items-center gap-2 text-xs font-medium text-[#1A2C5E] hover:underline underline-offset-4"
           >
-            <Instagram className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{BRAND.instagramHandle} ↗</span>
+            <Instagram className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <span>{BRAND.instagramHandle}</span>
+            <ArrowUpRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
           </a>
           <a
             href={BRAND.tiktokUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-mono-meta inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-[#1A2C5E] underline underline-offset-4"
+            className="inline-flex items-center gap-2 text-xs font-medium text-[#1A2C5E] hover:underline underline-offset-4"
           >
-            <TikTokIcon className="h-3.5 w-3.5" />
-            <span>{BRAND.tiktokHandle} ↗</span>
+            <TikTokIcon className="h-4 w-4 shrink-0" />
+            <span>{BRAND.tiktokHandle}</span>
+            <ArrowUpRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
           </a>
         </div>
       </div>

@@ -29,36 +29,36 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b transition-colors duration-300 ${
+      className={`sticky top-0 z-40 border-b transition-colors duration-200 ${
         isScrolled
           ? 'border-[#1A2C5E] bg-[#FBE773]'
           : 'border-[var(--color-border)] bg-[#FFFFFF]'
       }`}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-8">
-        <Link to="/" className="flex items-center gap-2.5 sm:gap-3">
+        <Link to="/" className="flex items-center gap-3">
           <img
             src={BRAND.logoSrc}
             alt="LABSPROJECT 2027 logo"
-            width={32}
-            height={32}
-            className="h-8 w-8 shrink-0 object-contain"
+            width={40}
+            height={40}
+            className="h-9 w-9 shrink-0 object-contain sm:h-10 sm:w-10"
           />
-          <span className="text-lg font-semibold uppercase tracking-[0.22em] text-[#1A2C5E]">
+          <span className="text-lg font-semibold uppercase tracking-[0.18em] text-[#1A2C5E]">
             {BRAND.wordmark}
           </span>
-          <span className="font-mono-meta hidden border border-[#1A2C5E]/30 px-2 py-0.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#1A2C5E] sm:inline">
+          <span className="font-mono-meta hidden text-xs text-[var(--color-ink-muted)] sm:inline">
             {BRAND.editionLabel}
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary navigation">
+        <nav className="hidden items-center gap-8 lg:flex" aria-label="Primary navigation">
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `text-xs uppercase tracking-[0.16em] text-[#1A2C5E] transition-opacity ${
+                `text-xs uppercase tracking-[0.12em] text-[#1A2C5E] transition-opacity duration-150 ${
                   isActive
                     ? 'font-semibold underline decoration-2 underline-offset-8'
                     : 'font-normal opacity-80 hover:opacity-100'
@@ -70,24 +70,24 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={openCart}
-            className="inline-flex items-center gap-2 border border-[#1A2C5E] bg-transparent px-3.5 py-2 text-xs font-medium uppercase tracking-[0.14em] text-[#1A2C5E] transition-colors hover:bg-[#1A2C5E] hover:text-[#FFFFFF]"
+            className="inline-flex h-9 items-center gap-2 border border-[#1A2C5E] bg-transparent px-4 text-xs font-medium text-[#1A2C5E] transition-colors duration-150 hover:bg-[#1A2C5E] hover:text-[#FFFFFF]"
             aria-label={`Open bag with ${totalCount} items`}
           >
-            <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+            <ShoppingBag className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             <span className="font-mono-meta">Bag ({totalCount})</span>
           </button>
 
           <button
             type="button"
             onClick={openMobileNav}
-            className="inline-flex h-9 w-9 items-center justify-center border border-[#1A2C5E] bg-transparent text-[#1A2C5E] transition-colors hover:bg-[#1A2C5E] hover:text-[#FFFFFF] lg:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center border border-[#1A2C5E] bg-transparent text-[#1A2C5E] transition-colors duration-150 hover:bg-[#1A2C5E] hover:text-[#FFFFFF] lg:hidden"
             aria-label="Open navigation menu"
           >
-            <Menu className="h-4 w-4" aria-hidden="true" />
+            <Menu className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
       </div>

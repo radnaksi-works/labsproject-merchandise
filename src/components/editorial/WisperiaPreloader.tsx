@@ -96,15 +96,15 @@ export function WisperiaPreloader() {
             alt="Wizzy animated mascot"
             width={180}
             height={180}
-            className="h-40 w-40 object-contain sm:h-44 sm:w-44"
+            className="h-44 w-44 object-contain"
           />
         ) : null}
 
-        <div className="space-y-2.5">
-          <p className="font-mono-meta text-[11px] font-medium uppercase tracking-[0.26em] text-[#B3B7E1]">
-            LABSPROJECT 2027 · DROP 01
+        <div className="space-y-2">
+          <p className="font-mono-meta text-xs font-medium text-[#B3B7E1]">
+            LABSPROJECT 2027 · PO 1
           </p>
-          <p className="text-3xl font-semibold uppercase tracking-[0.34em] text-[#FBE773] sm:text-4xl">
+          <p className="text-3xl font-semibold uppercase tracking-[0.28em] text-[#FBE773] sm:text-4xl">
             {BRAND.wordmark}
           </p>
         </div>
@@ -113,7 +113,7 @@ export function WisperiaPreloader() {
           <div className="preloader-progress-bar h-full w-full bg-[#FBE773]" />
         </div>
 
-        <p className="font-mono-meta text-[10px] uppercase tracking-[0.2em] text-[#FFFFFF]/60">
+        <p className="font-mono-meta text-xs text-[#FFFFFF]/70">
           Click anywhere to enter
         </p>
       </div>

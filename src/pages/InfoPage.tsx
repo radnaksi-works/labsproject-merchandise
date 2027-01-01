@@ -66,10 +66,10 @@ export function InfoPage() {
 
           <div className="mb-6 border border-[#1A2C5E] bg-[#FBE773] p-5 text-[#1A2C5E]">
             <p className="font-mono-meta text-xs font-semibold uppercase tracking-[0.16em]">
-              Demo Preview Notice · No WhatsApp Checkout
+              Midtrans Sandbox Preview · No WhatsApp Checkout
             </p>
             <p className="mt-1.5 max-w-3xl text-sm leading-relaxed">
-              This site is a static preview of the LABSPROJECT 2027 WISPERIA storefront. Checkout shows test Bank Transfer and Mock QRIS screens only, with no WhatsApp redirects and no live payment collection. Follow {BRAND.instagramHandle} for official drop announcements.
+              This storefront runs the full PO 1 buyer checkout form and Midtrans payment preview with QRIS, Bank Virtual Account, and E-Wallet simulation. No live funds are collected until production Midtrans keys are activated, and there are no WhatsApp redirects. Follow {BRAND.instagramHandle} for official PO 1 opening dates.
             </p>
           </div>
 

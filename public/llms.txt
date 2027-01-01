@@ -1,6 +1,6 @@
 # LABSPROJECT 2027 WISPERIA Merchandise
 
-Editorial streetwear storefront for LABSPROJECT 2027 Drop 01. Prices are placeholder Indonesian Rupiah figures. Checkout shows static preview instructions for Bank Transfer and mock QRIS with no WhatsApp links.
+Editorial streetwear storefront for LABSPROJECT 2027 PO 1. Prices are listed in Indonesian Rupiah (Hoodie Rp 280.000, Regular T-Shirt Rp 145.000, Baby Tee Rp 130.000). Checkout supports buyer details, Self-Pickup or Buyer-Arranged Courier (Rp 0 on website), and Midtrans Snap (QRIS, Bank VA, E-Wallet) with no WhatsApp links.
 
 ## Pages
 - `/` Home, split hero with 5-piece manifest, signature butter starlight marquee, selected collection, manifesto, and visual catalog preview.
@@ -8,14 +8,14 @@ Editorial streetwear storefront for LABSPROJECT 2027 Drop 01. Prices are placeho
 - `/size-guide` Size Guide, complete centimeter tables for Boxy Fit Hoodie, Women Crop Fitted Baby Tee, and Regular T-Shirt plus flat-lay measuring instructions and 1-2 cm tolerance notes.
 - `/brand-story` About, brand concept and craft pillars for LABSPROJECT 2027 WISPERIA.
 - `/lookbook` Catalog, editorial campaign photo plates with direct product inspection.
-- `/info` Info, How to Order preview notice, garment Care Instructions for embroidery, plascharge, and 8-color screen print, FAQ, and official Contact @labs.project.
+- `/info` Info, How to Order Midtrans checkout guide, garment Care Instructions for embroidery, plascharge, and 8-color screen print, FAQ, and official Contact @labs.project.
 
 ## Products
-- 01 Wisperia Boxy Hoodie, Misty White, Boxy Fit, 280gsm Cotton Fleece, full embroidery.
-- 02 Wisperia Swirl Baby Tee, White, Fitted Crop, 24s Cotton Combed Biowash, soft-hand plascharge print.
-- 03 Wisperia Spiral Tee, Dark Navy, Regular Fit, 24s Cotton Combed, 8-color screen print.
-- 04 Wisperia Ribbon Tee, Cream, Regular Fit, 24s Cotton Combed, 8-color screen print.
-- 05 Wisperia Bunny Ringer Baby Tee, White with Pink Trim, Fitted Crop, 24s Cotton Combed Biowash.
+- 01 Wisperia Boxy Hoodie, Misty White, Boxy Fit, 280gsm Cotton Fleece, full embroidery, Rp 280.000.
+- 02 Wisperia Swirl Baby Tee, White, Fitted Crop, 24s Cotton Combed Biowash, soft-hand plascharge print, Rp 130.000.
+- 03 Wisperia Spiral Tee, Dark Navy, Regular Fit, 24s Cotton Combed, 8-color screen print, Rp 145.000.
+- 04 Wisperia Ribbon Tee, Cream, Regular Fit, 24s Cotton Combed, 8-color screen print, Rp 145.000.
+- 05 Wisperia Bunny Ringer Baby Tee, White with Pink Trim, Fitted Crop, 24s Cotton Combed Biowash, Rp 130.000.
 
 ## Social
 - Instagram at https://instagram.com/labs.project

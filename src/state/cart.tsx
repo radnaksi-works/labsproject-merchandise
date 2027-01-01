@@ -9,7 +9,14 @@ import {
 } from 'react';
 import { PRODUCT_BY_SLUG } from '../data/products';
 import { loadCartLines, MAX_LINE_QTY, saveCartLines } from '../lib/cartStorage';
-import type { CartLine, CartState, PaymentMethod } from '../types/cart';
+import type {
+  CartLine,
+  CartState,
+  CheckoutCustomer,
+  MidtransChannel,
+  MidtransMode,
+  MidtransVaBank,
+} from '../types/cart';
 import { idr, type IdrAmount, type ProductSlug, type SizeCode } from '../types/catalog';
 
 type CartAction =
@@ -26,8 +33,22 @@ type CartAction =
       readonly size: SizeCode;
     }
   | { readonly type: 'CLEAR_CART' }
-  | { readonly type: 'START_MOCK_CHECKOUT' }
-  | { readonly type: 'SET_PAYMENT_METHOD'; readonly method: PaymentMethod }
+  | { readonly type: 'OPEN_CUSTOMER_FORM' }
+  | {
+      readonly type: 'OPEN_MIDTRANS_PAYMENT';
+      readonly orderCode: string;
+      readonly customer: CheckoutCustomer;
+      readonly mode: MidtransMode;
+    }
+  | { readonly type: 'SET_MIDTRANS_CHANNEL'; readonly channel: MidtransChannel }
+  | { readonly type: 'SET_MIDTRANS_VA_BANK'; readonly vaBank: MidtransVaBank }
+  | {
+      readonly type: 'COMPLETE_ORDER';
+      readonly orderCode: string;
+      readonly customer: CheckoutCustomer;
+      readonly paidViaLabel: string;
+      readonly mode: MidtransMode;
+    }
   | { readonly type: 'RETURN_TO_BAG' };
 
 function computeSubtotal(lines: readonly CartLine[]): IdrAmount {
@@ -38,7 +59,7 @@ function computeSubtotal(lines: readonly CartLine[]): IdrAmount {
   return idr(sum);
 }
 
-function generateOrderCode(): string {
+export function generateOrderCode(): string {
   const suffix = Math.floor(1000 + Math.random() * 9000);
   return `WSP-27-${suffix}`;
 }
@@ -96,27 +117,66 @@ function cartReducer(state: CartState, action: CartAction): CartState {
     case 'CLEAR_CART': {
       return { lines: [], checkout: { step: 'bag' } };
     }
-    case 'START_MOCK_CHECKOUT': {
+    case 'OPEN_CUSTOMER_FORM': {
+      if (state.lines.length === 0) {
+        return state;
+      }
+      return {
+        ...state,
+        checkout: { step: 'customer-form' },
+      };
+    }
+    case 'OPEN_MIDTRANS_PAYMENT': {
       if (state.lines.length === 0) {
         return state;
       }
       return {
         ...state,
         checkout: {
-          step: 'mock-payment',
-          orderCode: generateOrderCode(),
-          method: 'bca-transfer',
+          step: 'midtrans-payment',
+          orderCode: action.orderCode,
           totalIdr: computeSubtotal(state.lines),
+          customer: action.customer,
+          mode: action.mode,
+          channel: 'qris',
+          vaBank: 'mandiri',
         },
       };
     }
-    case 'SET_PAYMENT_METHOD': {
-      if (state.checkout.step !== 'mock-payment') {
+    case 'SET_MIDTRANS_CHANNEL': {
+      if (state.checkout.step !== 'midtrans-payment') {
         return state;
       }
       return {
         ...state,
-        checkout: { ...state.checkout, method: action.method },
+        checkout: { ...state.checkout, channel: action.channel },
+      };
+    }
+    case 'SET_MIDTRANS_VA_BANK': {
+      if (state.checkout.step !== 'midtrans-payment') {
+        return state;
+      }
+      return {
+        ...state,
+        checkout: { ...state.checkout, vaBank: action.vaBank },
+      };
+    }
+    case 'COMPLETE_ORDER': {
+      const totalIdr =
+        state.checkout.step === 'midtrans-payment'
+          ? state.checkout.totalIdr
+          : computeSubtotal(state.lines);
+      return {
+        lines: [],
+        checkout: {
+          step: 'confirmed',
+          orderCode: action.orderCode,
+          totalIdr,
+          customer: action.customer,
+          paidViaLabel: action.paidViaLabel,
+          mode: action.mode,
+          items: state.lines,
+        },
       };
     }
     case 'RETURN_TO_BAG': {
@@ -140,8 +200,20 @@ interface CartContextValue {
   readonly updateQty: (productSlug: ProductSlug, size: SizeCode, quantity: number) => void;
   readonly removeItem: (productSlug: ProductSlug, size: SizeCode) => void;
   readonly clearCart: () => void;
-  readonly startMockCheckout: () => void;
-  readonly setPaymentMethod: (method: PaymentMethod) => void;
+  readonly openCustomerForm: () => void;
+  readonly openMidtransPayment: (
+    orderCode: string,
+    customer: CheckoutCustomer,
+    mode: MidtransMode,
+  ) => void;
+  readonly setMidtransChannel: (channel: MidtransChannel) => void;
+  readonly setMidtransVaBank: (vaBank: MidtransVaBank) => void;
+  readonly completeOrder: (
+    orderCode: string,
+    customer: CheckoutCustomer,
+    paidViaLabel: string,
+    mode: MidtransMode,
+  ) => void;
   readonly returnToBag: () => void;
 }
 
@@ -183,12 +255,27 @@ export function CartProvider({ children }: { readonly children: ReactNode }) {
   }, []);
 
   const clearCart = useCallback(() => dispatch({ type: 'CLEAR_CART' }), []);
-  const startMockCheckout = useCallback(
-    () => dispatch({ type: 'START_MOCK_CHECKOUT' }),
+  const openCustomerForm = useCallback(() => dispatch({ type: 'OPEN_CUSTOMER_FORM' }), []);
+  const openMidtransPayment = useCallback(
+    (orderCode: string, customer: CheckoutCustomer, mode: MidtransMode) =>
+      dispatch({ type: 'OPEN_MIDTRANS_PAYMENT', orderCode, customer, mode }),
     [],
   );
-  const setPaymentMethod = useCallback(
-    (method: PaymentMethod) => dispatch({ type: 'SET_PAYMENT_METHOD', method }),
+  const setMidtransChannel = useCallback(
+    (channel: MidtransChannel) => dispatch({ type: 'SET_MIDTRANS_CHANNEL', channel }),
+    [],
+  );
+  const setMidtransVaBank = useCallback(
+    (vaBank: MidtransVaBank) => dispatch({ type: 'SET_MIDTRANS_VA_BANK', vaBank }),
+    [],
+  );
+  const completeOrder = useCallback(
+    (
+      orderCode: string,
+      customer: CheckoutCustomer,
+      paidViaLabel: string,
+      mode: MidtransMode,
+    ) => dispatch({ type: 'COMPLETE_ORDER', orderCode, customer, paidViaLabel, mode }),
     [],
   );
   const returnToBag = useCallback(() => dispatch({ type: 'RETURN_TO_BAG' }), []);
@@ -202,8 +289,11 @@ export function CartProvider({ children }: { readonly children: ReactNode }) {
       updateQty,
       removeItem,
       clearCart,
-      startMockCheckout,
-      setPaymentMethod,
+      openCustomerForm,
+      openMidtransPayment,
+      setMidtransChannel,
+      setMidtransVaBank,
+      completeOrder,
       returnToBag,
     }),
     [
@@ -214,8 +304,11 @@ export function CartProvider({ children }: { readonly children: ReactNode }) {
       updateQty,
       removeItem,
       clearCart,
-      startMockCheckout,
-      setPaymentMethod,
+      openCustomerForm,
+      openMidtransPayment,
+      setMidtransChannel,
+      setMidtransVaBank,
+      completeOrder,
       returnToBag,
     ],
   );

@@ -125,7 +125,7 @@ export function ProductDetailModal() {
                 {formatIdr(product.retailPriceIdr)}
               </p>
               <p className="text-xs font-light text-[var(--color-ink-muted)]">
-                Placeholder Indonesian Rupiah retail price for preview.
+                PO 1 retail price in Indonesian Rupiah.
               </p>
             </div>
 

@@ -75,7 +75,7 @@ export function BrandStoryPage() {
               Updates drop first on Instagram.
             </h2>
             <p className="text-sm font-light leading-relaxed text-[var(--color-ink-muted)]">
-              Release dates and stock updates go live on the official account. Prices displayed here are placeholder Indonesian Rupiah figures.
+              PO 1 launch schedules, pickup windows, and stock updates go live first on the official account.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 md:col-span-5 md:justify-end">

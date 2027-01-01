@@ -30,8 +30,8 @@ export const ORDER_STEPS = [
   },
   {
     index: '04',
-    title: 'Preview Demo Checkout',
-    body: 'Open your bag and continue to Demo Checkout to inspect the static Bank Transfer and Mock QRIS screens. No real transfer is requested and there are no WhatsApp order redirects.',
+    title: 'Checkout via Midtrans',
+    body: 'Fill in your name, contact details, and choose Self-Pickup or Buyer-Arranged Courier, then complete payment via Midtrans QRIS, Bank VA, or E-Wallet. Currently running in Sandbox Preview with no WhatsApp redirects.',
   },
 ] as const;
 
@@ -77,15 +77,15 @@ export const CARE_GUIDES: readonly CareGuideItem[] = [
 export const FAQ_ITEMS: readonly FaqItem[] = [
   {
     id: 'demo-preview',
-    question: 'Can I place a real order on this website right now?',
+    question: 'Is Midtrans payment charging real money right now?',
     answer:
-      'No. This storefront is a static preview build for LABSPROJECT 2027 WISPERIA Drop 01. Checkout displays test Bank Transfer and Mock QRIS instructions only, with no WhatsApp redirect and no real payment processing.',
+      'Not yet. Checkout is currently running in Midtrans Sandbox Preview so buyers and committee members can test the complete checkout form, QRIS, Bank VA, and receipt flow without real charges and with no WhatsApp redirects.',
   },
   {
     id: 'pricing-idr',
-    question: 'Are the Indonesian Rupiah prices final?',
+    question: 'How does shipping or pickup work for PO 1?',
     answer:
-      'All Rp figures shown across the catalog are placeholder retail prices prepared for preview. Official release pricing and order schedules will be announced on @labs.project.',
+      'All PO 1 prices are net merchandise prices with Rp 0 shipping charged on the website. Buyers choose either Self-Pickup at the school or event desk, or Buyer-Arranged Courier (GoSend, GrabExpress, or Lalamove) once distribution opens.',
   },
   {
     id: 'sizing-fit',

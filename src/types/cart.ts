@@ -1,23 +1,49 @@
 import type { IdrAmount, ProductSlug, SizeCode } from './catalog';
 
-export type PaymentMethod = 'bca-transfer' | 'qris-mock';
-
 export interface CartLine {
   readonly productSlug: ProductSlug;
   readonly size: SizeCode;
   readonly quantity: number;
 }
 
-type CheckoutPhase =
+export type FulfillmentMethod = 'pickup' | 'buyer-courier';
+
+export interface CheckoutCustomer {
+  readonly fullName: string;
+  readonly email: string;
+  readonly phone: string;
+  readonly instagram: string;
+  readonly fulfillment: FulfillmentMethod;
+  readonly pickupNote: string;
+}
+
+export type MidtransChannel = 'qris' | 'va' | 'ewallet';
+export type MidtransVaBank = 'mandiri' | 'bni' | 'bri' | 'permata';
+export type MidtransMode = 'midtrans-live' | 'midtrans-preview';
+
+export type CheckoutState =
   | { readonly step: 'bag' }
+  | { readonly step: 'customer-form' }
   | {
-      readonly step: 'mock-payment';
+      readonly step: 'midtrans-payment';
       readonly orderCode: string;
-      readonly method: PaymentMethod;
       readonly totalIdr: IdrAmount;
+      readonly customer: CheckoutCustomer;
+      readonly mode: MidtransMode;
+      readonly channel: MidtransChannel;
+      readonly vaBank: MidtransVaBank;
+    }
+  | {
+      readonly step: 'confirmed';
+      readonly orderCode: string;
+      readonly totalIdr: IdrAmount;
+      readonly customer: CheckoutCustomer;
+      readonly paidViaLabel: string;
+      readonly mode: MidtransMode;
+      readonly items: readonly CartLine[];
     };
 
 export interface CartState {
   readonly lines: readonly CartLine[];
-  readonly checkout: CheckoutPhase;
+  readonly checkout: CheckoutState;
 }

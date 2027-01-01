@@ -214,7 +214,7 @@ export function HomePage() {
         </div>
 
         <p className="font-mono-meta mt-8 text-xs text-[var(--color-ink-muted)]">
-          Prices are placeholder Indonesian Rupiah figures. Select any garment for fabric specs and centimeter size charts.
+          PO 1 prices in Indonesian Rupiah. Select any garment for fabric specs and centimeter size charts.
         </p>
       </section>
 

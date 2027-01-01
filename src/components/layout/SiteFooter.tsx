@@ -100,7 +100,7 @@ export function SiteFooter() {
               </li>
             </ul>
             <p className="pt-2 text-xs leading-relaxed text-[#1A2C5E]/85">
-              Prices are listed in Indonesian Rupiah. Checkout displays static preview instructions only with no WhatsApp links.
+              PO 1 prices in Indonesian Rupiah. Checkout uses Midtrans Sandbox Preview with QRIS, Bank VA, and E-Wallet, with no WhatsApp redirects.
             </p>
           </div>
         </div>

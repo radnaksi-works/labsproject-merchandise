@@ -13,7 +13,7 @@ export const PRODUCT_BY_SLUG = {
     craftMethod: 'Full embroidery across chest, sleeves, and hood',
     artworkNote: 'Centered Wisperia wordmark embroidered across the top of the hood.',
     sizes: ['S', 'M', 'L', 'XL', '2XL'],
-    retailPriceIdr: idr(349000),
+    retailPriceIdr: idr(280000),
     images: [
       {
         view: 'front',
@@ -39,7 +39,7 @@ export const PRODUCT_BY_SLUG = {
     craftMethod: 'Soft-hand plascharge screen print',
     artworkNote: 'Front swirl and portal starburst illustration across the chest.',
     sizes: ['S', 'M', 'L', 'XL'],
-    retailPriceIdr: idr(139000),
+    retailPriceIdr: idr(130000),
     images: [
       {
         view: 'front',
@@ -60,7 +60,7 @@ export const PRODUCT_BY_SLUG = {
     craftMethod: '8-color screen print, front chest and full back',
     artworkNote: 'Cosmic spiral and star motif on the back with a matching mark on the left chest.',
     sizes: ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'],
-    retailPriceIdr: idr(159000),
+    retailPriceIdr: idr(145000),
     images: [
       {
         view: 'back',
@@ -86,7 +86,7 @@ export const PRODUCT_BY_SLUG = {
     craftMethod: '8-color screen print, front chest and full back',
     artworkNote: 'Winding dragon-ribbon and star artwork on the back with a small chest print.',
     sizes: ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'],
-    retailPriceIdr: idr(159000),
+    retailPriceIdr: idr(145000),
     images: [
       {
         view: 'back',
@@ -112,7 +112,7 @@ export const PRODUCT_BY_SLUG = {
     craftMethod: 'Front chest print on pink-trim ringer body',
     artworkNote: 'Pastel chalk bunny and rainbow star illustration on the front chest.',
     sizes: ['S', 'M', 'L', 'XL'],
-    retailPriceIdr: idr(139000),
+    retailPriceIdr: idr(130000),
     images: [
       {
         view: 'front',

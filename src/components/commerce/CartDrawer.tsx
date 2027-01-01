@@ -7,11 +7,13 @@ import { formatIdr } from '../../lib/currency';
 import { useCart } from '../../state/cart';
 import { useOverlay } from '../../state/overlay';
 import { idr } from '../../types/catalog';
-import { MockPaymentView } from './MockPaymentView';
+import { CheckoutFormView } from './CheckoutFormView';
+import { MidtransPaymentView } from './MidtransPaymentView';
+import { OrderConfirmedView } from './OrderConfirmedView';
 
 export function CartDrawer() {
   const { overlay, closeOverlay } = useOverlay();
-  const { state, subtotalIdr, totalCount, updateQty, removeItem, startMockCheckout } =
+  const { state, subtotalIdr, totalCount, updateQty, removeItem, openCustomerForm } =
     useCart();
   const dialogRef = useRef<HTMLDivElement>(null);
   const isOpen = overlay.kind === 'cart';
@@ -21,6 +23,15 @@ export function CartDrawer() {
   if (!isOpen) {
     return null;
   }
+
+  const drawerHeading =
+    state.checkout.step === 'customer-form'
+      ? 'Checkout Details'
+      : state.checkout.step === 'midtrans-payment'
+        ? 'Midtrans Payment'
+        : state.checkout.step === 'confirmed'
+          ? 'Order Receipt'
+          : `Your Bag (${totalCount})`;
 
   return (
     <div
@@ -42,9 +53,7 @@ export function CartDrawer() {
           <div className="flex items-center gap-2">
             <ShoppingBag className="h-4 w-4 text-[#1A2C5E]" aria-hidden="true" />
             <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#1A2C5E]">
-              {state.checkout.step === 'mock-payment'
-                ? 'Demo Checkout'
-                : `Your Bag (${totalCount})`}
+              {drawerHeading}
             </h2>
           </div>
           <button
@@ -57,11 +66,25 @@ export function CartDrawer() {
           </button>
         </div>
 
-        {state.checkout.step === 'mock-payment' ? (
-          <MockPaymentView
+        {state.checkout.step === 'customer-form' ? (
+          <CheckoutFormView />
+        ) : state.checkout.step === 'midtrans-payment' ? (
+          <MidtransPaymentView
             orderCode={state.checkout.orderCode}
-            method={state.checkout.method}
             totalIdr={state.checkout.totalIdr}
+            customer={state.checkout.customer}
+            mode={state.checkout.mode}
+            channel={state.checkout.channel}
+            vaBank={state.checkout.vaBank}
+          />
+        ) : state.checkout.step === 'confirmed' ? (
+          <OrderConfirmedView
+            orderCode={state.checkout.orderCode}
+            totalIdr={state.checkout.totalIdr}
+            customer={state.checkout.customer}
+            paidViaLabel={state.checkout.paidViaLabel}
+            mode={state.checkout.mode}
+            items={state.checkout.items}
           />
         ) : state.lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-5 p-8 text-center">
@@ -165,14 +188,14 @@ export function CartDrawer() {
                 </span>
               </div>
               <p className="text-xs font-light text-[var(--color-ink-muted)]">
-                Static preview checkout with Bank Transfer and mock QRIS instructions.
+                Midtrans checkout with QRIS, Bank VA, and E-Wallet. Self-pickup or buyer-arranged courier.
               </p>
               <button
                 type="button"
-                onClick={startMockCheckout}
+                onClick={openCustomerForm}
                 className="w-full border border-[#1A2C5E] bg-[#1A2C5E] py-3.5 text-xs font-medium uppercase tracking-[0.16em] text-[#FFFFFF] transition-colors hover:bg-[#FBE773] hover:text-[#1A2C5E]"
               >
-                Proceed to Demo Checkout ↗
+                Proceed to Checkout ↗
               </button>
             </div>
           </>

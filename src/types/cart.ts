@@ -17,6 +17,15 @@ export interface CheckoutCustomer {
   readonly pickupNote: string;
 }
 
+export interface PendingOrderRecord {
+  readonly orderCode: string;
+  readonly createdAt: number;
+  readonly totalIdr: IdrAmount;
+  readonly customer: CheckoutCustomer;
+  readonly items: readonly CartLine[];
+  readonly redirectUrl: string;
+}
+
 export type MidtransChannel = 'qris' | 'va' | 'ewallet';
 export type MidtransVaBank = 'mandiri' | 'bni' | 'bri' | 'permata';
 export type MidtransMode = 'midtrans-live' | 'midtrans-preview';
@@ -51,4 +60,5 @@ export type CheckoutState =
 export interface CartState {
   readonly lines: readonly CartLine[];
   readonly checkout: CheckoutState;
+  readonly pendingOrder: PendingOrderRecord | null;
 }

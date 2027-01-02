@@ -14,9 +14,10 @@ const NAV_ITEMS = [
 ] as const;
 
 export function SiteHeader() {
-  const { totalCount } = useCart();
+  const { state, totalCount } = useCart();
   const { openCart, openMobileNav } = useOverlay();
   const [isScrolled, setIsScrolled] = useState(false);
+  const hasPendingOnly = totalCount === 0 && state.pendingOrder !== null;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -75,10 +76,16 @@ export function SiteHeader() {
             type="button"
             onClick={openCart}
             className="inline-flex h-9 items-center gap-2 border border-[#1A2C5E] bg-transparent px-4 text-xs font-medium text-[#1A2C5E] transition-colors duration-150 hover:bg-[#1A2C5E] hover:text-[#FFFFFF]"
-            aria-label={`Open bag with ${totalCount} items`}
+            aria-label={
+              hasPendingOnly
+                ? 'Open bag with pending payment'
+                : `Open bag with ${totalCount} items`
+            }
           >
             <ShoppingBag className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-            <span className="font-mono-meta">Bag ({totalCount})</span>
+            <span className="font-mono-meta">
+              {hasPendingOnly ? 'Bag · Pending' : `Bag (${totalCount})`}
+            </span>
           </button>
 
           <button

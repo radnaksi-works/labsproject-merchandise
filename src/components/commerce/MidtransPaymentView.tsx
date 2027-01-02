@@ -5,12 +5,15 @@ import {
   Clock,
   Copy,
   QrCode,
+  RefreshCw,
   Smartphone,
   Wallet,
 } from 'lucide-react';
 import { useState } from 'react';
 import { PRODUCT_BY_SLUG } from '../../data/products';
 import { formatIdr } from '../../lib/currency';
+import { fetchMidtransOrderStatus } from '../../lib/midtrans';
+import { getSafeMidtransRedirectUrl } from '../../lib/pendingOrderStorage';
 import { useCart } from '../../state/cart';
 import { useOverlay } from '../../state/overlay';
 import type {
@@ -31,24 +34,6 @@ interface MidtransPaymentViewProps {
   readonly vaBank: MidtransVaBank;
   readonly items: readonly CartLine[];
   readonly redirectUrl?: string;
-}
-
-function getSafeMidtransRedirectUrl(url: string | undefined): string | null {
-  if (!url) {
-    return null;
-  }
-  try {
-    const parsed = new URL(url);
-    if (
-      parsed.protocol === 'https:' &&
-      (parsed.hostname === 'app.midtrans.com' || parsed.hostname === 'app.sandbox.midtrans.com')
-    ) {
-      return parsed.toString();
-    }
-    return null;
-  } catch {
-    return null;
-  }
 }
 
 interface VaBankConfig {
@@ -131,11 +116,18 @@ export function MidtransPaymentView({
   items,
   redirectUrl,
 }: MidtransPaymentViewProps) {
-  const { setMidtransChannel, setMidtransVaBank, completeOrder, openCustomerForm, returnToBag } =
-    useCart();
+  const {
+    setMidtransChannel,
+    setMidtransVaBank,
+    completeOrder,
+    openCustomerForm,
+    dismissPendingOrder,
+  } = useCart();
   const { closeOverlay } = useOverlay();
   const [selectedWallet, setSelectedWallet] = useState<'GoPay' | 'ShopeePay'>('GoPay');
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const [isCheckingStatus, setIsCheckingStatus] = useState(false);
+  const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
 
   const handleCopyText = async (value: string) => {
     try {
@@ -152,9 +144,39 @@ export function MidtransPaymentView({
 
   if (mode === 'midtrans-live') {
     const safeRedirectUrl = getSafeMidtransRedirectUrl(redirectUrl);
-    const handleFinishPending = () => {
-      returnToBag();
-      closeOverlay();
+
+    const handleCheckStatus = async () => {
+      setIsCheckingStatus(true);
+      setStatusFeedback(null);
+      try {
+        const result = await fetchMidtransOrderStatus(orderCode);
+        if (!result.ok) {
+          setStatusFeedback(result.message);
+          return;
+        }
+        if (result.paymentStatus === 'paid') {
+          completeOrder(
+            orderCode,
+            customer,
+            result.paymentMethod,
+            'midtrans-live',
+            items,
+            totalIdr,
+          );
+          return;
+        }
+        if (result.paymentStatus === 'failed') {
+          setStatusFeedback(
+            'This payment has expired or been cancelled. Dismiss it below to place a new order.',
+          );
+          return;
+        }
+        setStatusFeedback(
+          'Still awaiting payment confirmation. Finish your transfer via Midtrans, then check again.',
+        );
+      } finally {
+        setIsCheckingStatus(false);
+      }
     };
 
     return (
@@ -167,7 +189,7 @@ export function MidtransPaymentView({
             </p>
           </div>
           <p className="mt-2 text-xs leading-relaxed">
-            Your order is saved and awaiting settlement. Finish your QRIS, Virtual Account, or e-wallet transfer using the Midtrans instructions sent to {customer.email}. Your order confirms automatically once paid.
+            Your order is saved in this browser for 24 hours while awaiting Midtrans settlement. Complete your QRIS, Virtual Account, or e-wallet payment, then click Check payment status below.
           </p>
         </div>
 
@@ -219,11 +241,16 @@ export function MidtransPaymentView({
           </ul>
         </div>
 
-        <p className="text-xs leading-relaxed text-[var(--color-ink-muted)]">
-          Keep your Order Ref for payment tracking or pickup verification via @labs.project.
-        </p>
-
         <div className="mt-auto space-y-2 pt-2">
+          {statusFeedback ? (
+            <div
+              role="status"
+              className="border border-[var(--color-border-hover)] bg-[#F4F4F2] px-4 py-3 text-xs leading-relaxed text-[#1A2C5E]"
+            >
+              {statusFeedback}
+            </div>
+          ) : null}
+
           {safeRedirectUrl ? (
             <a
               href={safeRedirectUrl}
@@ -235,6 +262,22 @@ export function MidtransPaymentView({
               <ArrowUpRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             </a>
           ) : null}
+
+          <button
+            type="button"
+            disabled={isCheckingStatus}
+            onClick={() => {
+              void handleCheckStatus();
+            }}
+            className={
+              safeRedirectUrl
+                ? 'inline-flex h-10 w-full items-center justify-center gap-2 border border-[#1A2C5E] bg-[#FFFFFF] text-xs font-medium text-[#1A2C5E] transition-colors duration-150 hover:bg-[#FBE773] disabled:opacity-60'
+                : 'inline-flex h-12 w-full items-center justify-center gap-2 border border-[#1A2C5E] bg-[#1A2C5E] text-sm font-medium text-[#FFFFFF] transition-colors duration-150 hover:bg-[#FBE773] hover:text-[#1A2C5E] disabled:opacity-60'
+            }
+          >
+            <RefreshCw className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <span>{isCheckingStatus ? 'Checking status' : 'Check payment status'}</span>
+          </button>
 
           <button
             type="button"
@@ -258,17 +301,22 @@ export function MidtransPaymentView({
             )}
           </button>
 
-          <button
-            type="button"
-            onClick={handleFinishPending}
-            className={
-              safeRedirectUrl
-                ? 'h-10 w-full border border-[var(--color-border-hover)] bg-[#FFFFFF] text-xs font-medium text-[#1A2C5E] transition-colors duration-150 hover:border-[#1A2C5E] hover:bg-[#F4F4F2]'
-                : 'h-12 w-full border border-[#1A2C5E] bg-[#1A2C5E] text-sm font-medium text-[#FFFFFF] transition-colors duration-150 hover:bg-[#FBE773] hover:text-[#1A2C5E]'
-            }
-          >
-            Done · Back to store
-          </button>
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <button
+              type="button"
+              onClick={closeOverlay}
+              className="py-1 text-xs text-[var(--color-ink-muted)] underline underline-offset-4 hover:text-[#1A2C5E]"
+            >
+              Keep browsing
+            </button>
+            <button
+              type="button"
+              onClick={dismissPendingOrder}
+              className="py-1 text-xs text-[var(--color-ink-muted)] underline underline-offset-4 hover:text-[#1A2C5E]"
+            >
+              Dismiss &amp; start new order
+            </button>
+          </div>
         </div>
       </div>
     );

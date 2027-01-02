@@ -100,6 +100,67 @@ export async function requestMidtransCheckout(
   }
 }
 
+export type OrderStatusCheckResult =
+  | {
+      readonly ok: true;
+      readonly orderCode: string;
+      readonly paymentStatus: 'paid' | 'pending' | 'failed';
+      readonly paymentMethod: string;
+    }
+  | {
+      readonly ok: false;
+      readonly message: string;
+    };
+
+export async function fetchMidtransOrderStatus(
+  orderCode: string,
+): Promise<OrderStatusCheckResult> {
+  try {
+    const response = await fetch(
+      `/api/midtrans/status?orderCode=${encodeURIComponent(orderCode)}`,
+      {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      },
+    );
+    const data = (await response.json().catch(() => ({}))) as {
+      readonly orderCode?: string;
+      readonly paymentStatus?: string;
+      readonly paymentMethod?: string;
+      readonly error?: string;
+    };
+
+    if (!response.ok) {
+      return {
+        ok: false,
+        message: data.error ?? 'Unable to check payment status right now.',
+      };
+    }
+
+    if (
+      data.orderCode &&
+      (data.paymentStatus === 'paid' ||
+        data.paymentStatus === 'pending' ||
+        data.paymentStatus === 'failed')
+    ) {
+      return {
+        ok: true,
+        orderCode: data.orderCode,
+        paymentStatus: data.paymentStatus,
+        paymentMethod: data.paymentMethod ?? 'Midtrans',
+      };
+    }
+
+    return { ok: false, message: 'Unexpected payment status response.' };
+  } catch {
+    return {
+      ok: false,
+      message: 'Network error while checking payment status. Please try again.',
+    };
+  }
+}
+
 export function loadMidtransSnapScript(
   clientKey: string,
   isProduction: boolean,

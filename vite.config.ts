@@ -8,6 +8,7 @@ const API_ROUTES: Readonly<Record<string, string>> = {
   '/api/admin/session': '/api/admin/session.ts',
   '/api/admin/orders': '/api/admin/orders.ts',
   '/api/midtrans/token': '/api/midtrans/token.ts',
+  '/api/midtrans/status': '/api/midtrans/status.ts',
   '/api/midtrans/webhook': '/api/midtrans/webhook.ts',
 };
 

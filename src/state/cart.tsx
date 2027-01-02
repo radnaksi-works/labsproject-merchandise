@@ -9,6 +9,11 @@ import {
 } from 'react';
 import { PRODUCT_BY_SLUG } from '../data/products';
 import { loadCartLines, MAX_LINE_QTY, saveCartLines } from '../lib/cartStorage';
+import {
+  getSafeMidtransRedirectUrl,
+  loadPendingOrder,
+  savePendingOrder,
+} from '../lib/pendingOrderStorage';
 import type {
   CartLine,
   CartState,
@@ -16,6 +21,7 @@ import type {
   MidtransChannel,
   MidtransMode,
   MidtransVaBank,
+  PendingOrderRecord,
 } from '../types/cart';
 import { idr, type IdrAmount, type ProductSlug, type SizeCode } from '../types/catalog';
 
@@ -43,6 +49,8 @@ type CartAction =
       readonly totalIdr?: IdrAmount;
       readonly redirectUrl?: string;
     }
+  | { readonly type: 'RESUME_PENDING_ORDER' }
+  | { readonly type: 'DISMISS_PENDING_ORDER' }
   | { readonly type: 'SET_MIDTRANS_CHANNEL'; readonly channel: MidtransChannel }
   | { readonly type: 'SET_MIDTRANS_VA_BANK'; readonly vaBank: MidtransVaBank }
   | {
@@ -108,7 +116,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
               ...state.lines,
               { productSlug: action.productSlug, size: action.size, quantity: 1 },
             ];
-      return { lines: nextLines, checkout: { step: 'bag' } };
+      return { ...state, lines: nextLines, checkout: { step: 'bag' } };
     }
     case 'UPDATE_QTY': {
       if (!Number.isFinite(action.quantity)) {
@@ -117,6 +125,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
       const floored = Math.floor(action.quantity);
       if (floored <= 0) {
         return {
+          ...state,
           lines: state.lines.filter(
             (l) => !(l.productSlug === action.productSlug && l.size === action.size),
           ),
@@ -125,6 +134,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
       }
       const clamped = Math.min(MAX_LINE_QTY, floored);
       return {
+        ...state,
         lines: state.lines.map((l) =>
           l.productSlug === action.productSlug && l.size === action.size
             ? { ...l, quantity: clamped }
@@ -135,6 +145,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
     }
     case 'REMOVE_ITEM': {
       return {
+        ...state,
         lines: state.lines.filter(
           (l) => !(l.productSlug === action.productSlug && l.size === action.size),
         ),
@@ -142,7 +153,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
       };
     }
     case 'CLEAR_CART': {
-      return { lines: [], checkout: { step: 'bag' } };
+      return { ...state, lines: [], checkout: { step: 'bag' } };
     }
     case 'OPEN_CUSTOMER_FORM': {
       if (state.lines.length === 0) {
@@ -172,8 +183,21 @@ function cartReducer(state: CartState, action: CartAction): CartState {
         action.mode === 'midtrans-live'
           ? subtractPaidLines(state.lines, snapshotItems)
           : state.lines;
+      const safeRedirect = getSafeMidtransRedirectUrl(action.redirectUrl) ?? '';
+      const nextPendingOrder: PendingOrderRecord | null =
+        action.mode === 'midtrans-live'
+          ? {
+              orderCode: action.orderCode,
+              createdAt: Date.now(),
+              totalIdr: snapshotTotal,
+              customer: action.customer,
+              items: snapshotItems,
+              redirectUrl: safeRedirect,
+            }
+          : state.pendingOrder;
       return {
         lines: nextLines,
+        pendingOrder: nextPendingOrder,
         checkout: {
           step: 'midtrans-payment',
           orderCode: action.orderCode,
@@ -183,8 +207,35 @@ function cartReducer(state: CartState, action: CartAction): CartState {
           channel: 'qris',
           vaBank: 'mandiri',
           items: snapshotItems,
-          redirectUrl: action.redirectUrl,
+          redirectUrl: safeRedirect,
         },
+      };
+    }
+    case 'RESUME_PENDING_ORDER': {
+      if (!state.pendingOrder) {
+        return state;
+      }
+      return {
+        ...state,
+        checkout: {
+          step: 'midtrans-payment',
+          orderCode: state.pendingOrder.orderCode,
+          totalIdr: state.pendingOrder.totalIdr,
+          customer: state.pendingOrder.customer,
+          mode: 'midtrans-live',
+          channel: 'qris',
+          vaBank: 'mandiri',
+          items: state.pendingOrder.items,
+          redirectUrl: state.pendingOrder.redirectUrl,
+        },
+      };
+    }
+    case 'DISMISS_PENDING_ORDER': {
+      return {
+        ...state,
+        pendingOrder: null,
+        checkout:
+          state.checkout.step === 'midtrans-payment' ? { step: 'bag' } : state.checkout,
       };
     }
     case 'SET_MIDTRANS_CHANNEL': {
@@ -214,8 +265,13 @@ function cartReducer(state: CartState, action: CartAction): CartState {
         (state.checkout.step === 'midtrans-payment'
           ? state.checkout.totalIdr
           : computeSubtotal(paidItems));
+      const nextPendingOrder =
+        state.pendingOrder && state.pendingOrder.orderCode === action.orderCode
+          ? null
+          : state.pendingOrder;
       return {
         lines: subtractPaidLines(state.lines, paidItems),
+        pendingOrder: nextPendingOrder,
         checkout: {
           step: 'confirmed',
           orderCode: action.orderCode,
@@ -257,6 +313,8 @@ interface CartContextValue {
     totalIdr?: IdrAmount,
     redirectUrl?: string,
   ) => void;
+  readonly resumePendingOrder: () => void;
+  readonly dismissPendingOrder: () => void;
   readonly setMidtransChannel: (channel: MidtransChannel) => void;
   readonly setMidtransVaBank: (vaBank: MidtransVaBank) => void;
   readonly completeOrder: (
@@ -276,6 +334,7 @@ function initCartState(): CartState {
   return {
     lines: loadCartLines(),
     checkout: { step: 'bag' },
+    pendingOrder: loadPendingOrder(),
   };
 }
 
@@ -285,6 +344,10 @@ export function CartProvider({ children }: { readonly children: ReactNode }) {
   useEffect(() => {
     saveCartLines(state.lines);
   }, [state.lines]);
+
+  useEffect(() => {
+    savePendingOrder(state.pendingOrder);
+  }, [state.pendingOrder]);
 
   const subtotalIdr = useMemo(() => computeSubtotal(state.lines), [state.lines]);
   const totalCount = useMemo(
@@ -333,6 +396,14 @@ export function CartProvider({ children }: { readonly children: ReactNode }) {
       }),
     [],
   );
+  const resumePendingOrder = useCallback(
+    () => dispatch({ type: 'RESUME_PENDING_ORDER' }),
+    [],
+  );
+  const dismissPendingOrder = useCallback(
+    () => dispatch({ type: 'DISMISS_PENDING_ORDER' }),
+    [],
+  );
   const setMidtransChannel = useCallback(
     (channel: MidtransChannel) => dispatch({ type: 'SET_MIDTRANS_CHANNEL', channel }),
     [],
@@ -374,6 +445,8 @@ export function CartProvider({ children }: { readonly children: ReactNode }) {
       clearCart,
       openCustomerForm,
       openMidtransPayment,
+      resumePendingOrder,
+      dismissPendingOrder,
       setMidtransChannel,
       setMidtransVaBank,
       completeOrder,
@@ -389,6 +462,8 @@ export function CartProvider({ children }: { readonly children: ReactNode }) {
       clearCart,
       openCustomerForm,
       openMidtransPayment,
+      resumePendingOrder,
+      dismissPendingOrder,
       setMidtransChannel,
       setMidtransVaBank,
       completeOrder,

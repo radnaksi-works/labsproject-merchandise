@@ -1,4 +1,4 @@
-import { ArrowUpRight, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { ArrowUpRight, Clock, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { PRODUCT_BY_SLUG } from '../../data/products';
@@ -13,8 +13,16 @@ import { OrderConfirmedView } from './OrderConfirmedView';
 
 export function CartDrawer() {
   const { overlay, closeOverlay } = useOverlay();
-  const { state, subtotalIdr, totalCount, updateQty, removeItem, openCustomerForm } =
-    useCart();
+  const {
+    state,
+    subtotalIdr,
+    totalCount,
+    updateQty,
+    removeItem,
+    openCustomerForm,
+    resumePendingOrder,
+    dismissPendingOrder,
+  } = useCart();
   const dialogRef = useRef<HTMLDivElement>(null);
   const isOpen = overlay.kind === 'cart';
 
@@ -24,10 +32,13 @@ export function CartDrawer() {
     return null;
   }
 
+  const showingSavedPending =
+    state.checkout.step === 'bag' && state.lines.length === 0 && state.pendingOrder !== null;
+
   const drawerHeading =
     state.checkout.step === 'customer-form'
       ? 'Checkout details'
-      : state.checkout.step === 'midtrans-payment'
+      : state.checkout.step === 'midtrans-payment' || showingSavedPending
         ? 'Midtrans payment'
         : state.checkout.step === 'confirmed'
           ? 'Order receipt'
@@ -88,6 +99,17 @@ export function CartDrawer() {
             mode={state.checkout.mode}
             items={state.checkout.items}
           />
+        ) : showingSavedPending && state.pendingOrder ? (
+          <MidtransPaymentView
+            orderCode={state.pendingOrder.orderCode}
+            totalIdr={state.pendingOrder.totalIdr}
+            customer={state.pendingOrder.customer}
+            mode="midtrans-live"
+            channel="qris"
+            vaBank="mandiri"
+            items={state.pendingOrder.items}
+            redirectUrl={state.pendingOrder.redirectUrl}
+          />
         ) : state.lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
             <p className="text-lg font-semibold text-[#1A2C5E]">
@@ -107,6 +129,36 @@ export function CartDrawer() {
           </div>
         ) : (
           <>
+            {state.pendingOrder ? (
+              <div className="border-b border-[#1A2C5E] bg-[#FBE773] px-5 py-3 text-xs text-[#1A2C5E]">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 font-mono-meta font-semibold">
+                    <Clock className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                    <span>Unpaid order {state.pendingOrder.orderCode}</span>
+                  </div>
+                  <span className="font-mono-meta font-semibold">
+                    {formatIdr(state.pendingOrder.totalIdr)}
+                  </span>
+                </div>
+                <div className="mt-2 flex items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={resumePendingOrder}
+                    className="font-medium underline underline-offset-4 hover:opacity-80"
+                  >
+                    Resume or check status
+                  </button>
+                  <button
+                    type="button"
+                    onClick={dismissPendingOrder}
+                    className="opacity-75 underline underline-offset-4 hover:opacity-100"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+            ) : null}
+
             <ul className="flex-1 divide-y divide-[var(--color-border)] overflow-y-auto px-5">
               {state.lines.map((line) => {
                 const product = PRODUCT_BY_SLUG[line.productSlug];

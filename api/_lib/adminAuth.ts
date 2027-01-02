@@ -6,6 +6,8 @@ const RATE_LIMIT_MAX_ATTEMPTS = 5;
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const CHECKOUT_MAX_ATTEMPTS = 15;
 const CHECKOUT_WINDOW_MS = 10 * 60 * 1000;
+const STATUS_MAX_ATTEMPTS = 40;
+const STATUS_WINDOW_MS = 10 * 60 * 1000;
 
 interface RateLimitEntry {
   count: number;
@@ -14,6 +16,7 @@ interface RateLimitEntry {
 
 const failedAttemptsByIp = new Map<string, RateLimitEntry>();
 const checkoutAttemptsByIp = new Map<string, RateLimitEntry>();
+const statusAttemptsByIp = new Map<string, RateLimitEntry>();
 
 export const ADMIN_SECURITY_HEADERS: Readonly<Record<string, string>> = {
   'Cache-Control': 'no-store, no-cache, must-revalidate, private',
@@ -135,6 +138,26 @@ export function consumeCheckoutRateLimit(ip: string): {
     return { blocked: false, retryAfterSeconds: 0 };
   }
   if (entry.count >= CHECKOUT_MAX_ATTEMPTS) {
+    return {
+      blocked: true,
+      retryAfterSeconds: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)),
+    };
+  }
+  entry.count += 1;
+  return { blocked: false, retryAfterSeconds: 0 };
+}
+
+export function consumeStatusRateLimit(ip: string): {
+  readonly blocked: boolean;
+  readonly retryAfterSeconds: number;
+} {
+  const now = Date.now();
+  const entry = statusAttemptsByIp.get(ip);
+  if (!entry || now >= entry.resetAt) {
+    statusAttemptsByIp.set(ip, { count: 1, resetAt: now + STATUS_WINDOW_MS });
+    return { blocked: false, retryAfterSeconds: 0 };
+  }
+  if (entry.count >= STATUS_MAX_ATTEMPTS) {
     return {
       blocked: true,
       retryAfterSeconds: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)),

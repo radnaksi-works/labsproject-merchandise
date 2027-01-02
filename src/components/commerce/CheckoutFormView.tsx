@@ -3,9 +3,40 @@ import { useState, type FormEvent } from 'react';
 import { formatIdr } from '../../lib/currency';
 import { loadMidtransSnapScript, requestMidtransCheckout } from '../../lib/midtrans';
 import { useCart } from '../../state/cart';
+import { useOverlay } from '../../state/overlay';
 import type { CheckoutCustomer, FulfillmentMethod } from '../../types/cart';
 
-export function CheckoutFormView() {
+interface CheckoutFormViewProps {
+  readonly initialCustomer?: CheckoutCustomer;
+}
+
+function isValidEmail(email: string): boolean {
+  if (email.length < 5 || email.length > 120) {
+    return false;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    return false;
+  }
+  if (
+    email.includes('..') ||
+    email.startsWith('.') ||
+    email.includes('.@') ||
+    email.includes('@.')
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function isValidPhone(phone: string): boolean {
+  if (!/^[+\d][\d\s()-]{7,23}$/.test(phone)) {
+    return false;
+  }
+  const digitCount = phone.replace(/\D/g, '').length;
+  return digitCount >= 9 && digitCount <= 15;
+}
+
+export function CheckoutFormView({ initialCustomer }: CheckoutFormViewProps) {
   const {
     state,
     subtotalIdr,
@@ -14,13 +45,16 @@ export function CheckoutFormView() {
     openMidtransPayment,
     completeOrder,
   } = useCart();
+  const { openCart } = useOverlay();
 
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [instagram, setInstagram] = useState('');
-  const [fulfillment, setFulfillment] = useState<FulfillmentMethod>('pickup');
-  const [pickupNote, setPickupNote] = useState('');
+  const [fullName, setFullName] = useState(initialCustomer?.fullName ?? '');
+  const [email, setEmail] = useState(initialCustomer?.email ?? '');
+  const [phone, setPhone] = useState(initialCustomer?.phone ?? '');
+  const [instagram, setInstagram] = useState(initialCustomer?.instagram ?? '');
+  const [fulfillment, setFulfillment] = useState<FulfillmentMethod>(
+    initialCustomer?.fulfillment ?? 'pickup',
+  );
+  const [pickupNote, setPickupNote] = useState(initialCustomer?.pickupNote ?? '');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -34,16 +68,16 @@ export function CheckoutFormView() {
     const trimmedIg = instagram.trim();
     const trimmedNote = pickupNote.trim();
 
-    if (trimmedName.length < 2) {
-      setErrorMessage('Please enter your full name.');
+    if (trimmedName.length < 2 || trimmedName.length > 80) {
+      setErrorMessage('Please enter your full name (2 to 80 characters).');
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    if (!isValidEmail(trimmedEmail)) {
       setErrorMessage('Please enter a valid email address.');
       return;
     }
-    if (trimmedPhone.replace(/\D/g, '').length < 9) {
-      setErrorMessage('Please enter a valid active phone number.');
+    if (!isValidPhone(trimmedPhone)) {
+      setErrorMessage('Please enter a valid active phone number (digits only, 9 to 15 digits).');
       return;
     }
 
@@ -56,10 +90,14 @@ export function CheckoutFormView() {
       pickupNote: trimmedNote,
     };
 
+    const submittedItems = [...state.lines];
+    const submittedTotal = subtotalIdr;
+
     setIsSubmitting(true);
+    let snapOpened = false;
 
     try {
-      const result = await requestMidtransCheckout(customer, state.lines);
+      const result = await requestMidtransCheckout(customer, submittedItems);
 
       if (result.mode === 'error') {
         setErrorMessage(result.message);
@@ -68,28 +106,59 @@ export function CheckoutFormView() {
 
       if (result.mode === 'midtrans-live') {
         const snap = await loadMidtransSnapScript(result.clientKey, result.isProduction);
+        snapOpened = true;
         snap.pay(result.token, {
           onSuccess: (snapResult) => {
+            setIsSubmitting(false);
             const label = snapResult.payment_type
               ? `Midtrans (${snapResult.payment_type.toUpperCase()})`
               : 'Midtrans';
-            completeOrder(result.orderCode, customer, label, 'midtrans-live');
+            completeOrder(
+              result.orderCode,
+              customer,
+              label,
+              'midtrans-live',
+              submittedItems,
+              submittedTotal,
+            );
+            openCart();
           },
           onPending: () => {
-            openMidtransPayment(result.orderCode, customer, 'midtrans-live');
+            setIsSubmitting(false);
+            openMidtransPayment(
+              result.orderCode,
+              customer,
+              'midtrans-live',
+              submittedItems,
+              submittedTotal,
+            );
+            openCart();
           },
           onError: () => {
+            setIsSubmitting(false);
             setErrorMessage('Midtrans payment could not be completed. Please try again.');
+          },
+          onClose: () => {
+            setIsSubmitting(false);
           },
         });
         return;
       }
 
-      openMidtransPayment(result.orderCode, customer, 'midtrans-preview');
+      openMidtransPayment(
+        result.orderCode,
+        customer,
+        'midtrans-preview',
+        submittedItems,
+        submittedTotal,
+      );
     } catch {
+      snapOpened = false;
       setErrorMessage('Midtrans checkout could not load. Please refresh and try again.');
     } finally {
-      setIsSubmitting(false);
+      if (!snapOpened) {
+        setIsSubmitting(false);
+      }
     }
   };
 
@@ -131,6 +200,7 @@ export function CheckoutFormView() {
             id="checkout-name"
             type="text"
             required
+            maxLength={80}
             autoComplete="name"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
@@ -150,6 +220,7 @@ export function CheckoutFormView() {
             id="checkout-email"
             type="email"
             required
+            maxLength={120}
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -170,6 +241,7 @@ export function CheckoutFormView() {
               id="checkout-phone"
               type="tel"
               required
+              maxLength={24}
               autoComplete="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
@@ -188,6 +260,7 @@ export function CheckoutFormView() {
             <input
               id="checkout-ig"
               type="text"
+              maxLength={40}
               value={instagram}
               onChange={(e) => setInstagram(e.target.value)}
               placeholder="@username"
@@ -270,6 +343,7 @@ export function CheckoutFormView() {
           <input
             id="checkout-note"
             type="text"
+            maxLength={120}
             value={pickupNote}
             onChange={(e) => setPickupNote(e.target.value)}
             placeholder={

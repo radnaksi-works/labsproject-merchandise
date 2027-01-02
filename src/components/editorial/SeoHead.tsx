@@ -34,10 +34,13 @@ export function SeoHead({ title, description }: SeoHeadProps) {
     setMetaProperty('og:url', canonicalUrl);
     setMetaName('twitter:title', title);
     setMetaName('twitter:description', description);
-    const canonical = document.querySelector('link[rel="canonical"]');
-    if (canonical) {
-      canonical.setAttribute('href', canonicalUrl);
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
     }
+    canonical.setAttribute('href', canonicalUrl);
   }, [title, description, pathname]);
 
   return null;

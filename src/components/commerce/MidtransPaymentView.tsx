@@ -1,14 +1,26 @@
-import { ArrowLeft, ArrowUpRight, Check, Copy, QrCode, Smartphone, Wallet } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Check,
+  Clock,
+  Copy,
+  QrCode,
+  Smartphone,
+  Wallet,
+} from 'lucide-react';
 import { useState } from 'react';
+import { PRODUCT_BY_SLUG } from '../../data/products';
 import { formatIdr } from '../../lib/currency';
 import { useCart } from '../../state/cart';
+import { useOverlay } from '../../state/overlay';
 import type {
+  CartLine,
   CheckoutCustomer,
   MidtransChannel,
   MidtransMode,
   MidtransVaBank,
 } from '../../types/cart';
-import type { IdrAmount } from '../../types/catalog';
+import { idr, type IdrAmount } from '../../types/catalog';
 
 interface MidtransPaymentViewProps {
   readonly orderCode: string;
@@ -17,6 +29,7 @@ interface MidtransPaymentViewProps {
   readonly mode: MidtransMode;
   readonly channel: MidtransChannel;
   readonly vaBank: MidtransVaBank;
+  readonly items: readonly CartLine[];
 }
 
 interface VaBankConfig {
@@ -96,27 +109,137 @@ export function MidtransPaymentView({
   mode,
   channel,
   vaBank,
+  items,
 }: MidtransPaymentViewProps) {
-  const { setMidtransChannel, setMidtransVaBank, completeOrder, openCustomerForm } = useCart();
+  const { setMidtransChannel, setMidtransVaBank, completeOrder, openCustomerForm, returnToBag } =
+    useCart();
+  const { closeOverlay } = useOverlay();
   const [selectedWallet, setSelectedWallet] = useState<'GoPay' | 'ShopeePay'>('GoPay');
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
 
-  const activeBank = VA_BANK_BY_ID[vaBank];
-  const numericOrderSuffix = orderCode.replace(/\D/g, '').padEnd(8, '0').slice(-8);
-  const mockVaNumber = `${activeBank.prefix} ${numericOrderSuffix.slice(0, 4)} ${numericOrderSuffix.slice(4, 8)}`;
-
-  const handleCopyVa = async () => {
+  const handleCopyText = async (value: string) => {
     try {
       if (!navigator.clipboard?.writeText) {
         throw new Error('Clipboard unavailable');
       }
-      await navigator.clipboard.writeText(mockVaNumber.replace(/\s+/g, ''));
+      await navigator.clipboard.writeText(value);
       setCopyStatus('copied');
     } catch {
       setCopyStatus('failed');
     }
     window.setTimeout(() => setCopyStatus('idle'), 1800);
   };
+
+  if (mode === 'midtrans-live') {
+    const handleFinishPending = () => {
+      returnToBag();
+      closeOverlay();
+    };
+
+    return (
+      <div className="flex flex-1 flex-col gap-5 overflow-y-auto bg-[#FFFFFF] p-5 text-[#1A2C5E]">
+        <div className="border border-[#1A2C5E] bg-[#FBE773] p-4 text-[#1A2C5E]">
+          <div className="flex items-center gap-2">
+            <Clock className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            <p className="font-mono-meta text-xs font-semibold">
+              Payment pending · Midtrans
+            </p>
+          </div>
+          <p className="mt-2 text-xs leading-relaxed">
+            Your order is saved and awaiting settlement. Finish your QRIS, Virtual Account, or e-wallet transfer using the Midtrans instructions sent to {customer.email}. Your order confirms automatically once paid.
+          </p>
+        </div>
+
+        <dl className="space-y-2 border border-[var(--color-border)] bg-[#F4F4F2] p-4 text-xs">
+          <div className="font-mono-meta flex justify-between gap-3">
+            <dt className="text-[var(--color-ink-muted)]">Order ref</dt>
+            <dd className="font-semibold text-[#1A2C5E]">{orderCode}</dd>
+          </div>
+          <div className="flex justify-between gap-3">
+            <dt className="text-[var(--color-ink-muted)]">Buyer</dt>
+            <dd className="truncate text-right font-medium text-[#1A2C5E]">{customer.fullName}</dd>
+          </div>
+          <div className="flex justify-between gap-3">
+            <dt className="text-[var(--color-ink-muted)]">Fulfillment</dt>
+            <dd className="text-right font-medium text-[#1A2C5E]">
+              {customer.fulfillment === 'pickup' ? 'Self-pickup' : 'Self-booked courier'}
+            </dd>
+          </div>
+          <div className="flex items-baseline justify-between border-t border-[var(--color-border)] pt-2">
+            <dt className="text-[var(--color-ink-muted)]">Total due</dt>
+            <dd className="font-mono-meta text-xl font-semibold text-[#1A2C5E]">
+              {formatIdr(totalIdr)}
+            </dd>
+          </div>
+        </dl>
+
+        <div className="space-y-2 border border-[var(--color-border)] p-4">
+          <p className="font-mono-meta text-xs text-[var(--color-ink-muted)]">
+            Reserved items
+          </p>
+          <ul className="divide-y divide-[var(--color-border)] text-xs">
+            {items.map((line) => {
+              const product = PRODUCT_BY_SLUG[line.productSlug];
+              const lineTotal = idr(product.retailPriceIdr * line.quantity);
+              return (
+                <li
+                  key={`${line.productSlug}-${line.size}`}
+                  className="flex items-center justify-between gap-2 py-2"
+                >
+                  <span className="truncate font-medium text-[#1A2C5E]">
+                    {product.name} · {line.size} × {line.quantity}
+                  </span>
+                  <span className="font-mono-meta shrink-0 font-medium text-[#1A2C5E]">
+                    {formatIdr(lineTotal)}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <p className="text-xs leading-relaxed text-[var(--color-ink-muted)]">
+          Keep your Order Ref for payment tracking or pickup verification via @labs.project.
+        </p>
+
+        <div className="mt-auto space-y-2 pt-2">
+          <button
+            type="button"
+            onClick={() => {
+              void handleCopyText(orderCode);
+            }}
+            className="inline-flex h-10 w-full items-center justify-center gap-2 border border-[var(--color-border-hover)] bg-[#FFFFFF] text-xs font-medium text-[#1A2C5E] transition-colors duration-150 hover:border-[#1A2C5E] hover:bg-[#F4F4F2]"
+          >
+            {copyStatus === 'copied' ? (
+              <>
+                <Check className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                <span>Order ref copied</span>
+              </>
+            ) : copyStatus === 'failed' ? (
+              <span>Copy failed</span>
+            ) : (
+              <>
+                <Copy className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                <span>Copy order ref</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleFinishPending}
+            className="h-12 w-full border border-[#1A2C5E] bg-[#1A2C5E] text-sm font-medium text-[#FFFFFF] transition-colors duration-150 hover:bg-[#FBE773] hover:text-[#1A2C5E]"
+          >
+            Done · Back to store
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const activeBank = VA_BANK_BY_ID[vaBank];
+  const numericOrderSuffix = orderCode.replace(/\D/g, '').padEnd(8, '0').slice(-8);
+  const mockVaNumber = `${activeBank.prefix} ${numericOrderSuffix.slice(0, 4)} ${numericOrderSuffix.slice(4, 8)}`;
 
   const handleSimulateSuccess = () => {
     const label =
@@ -125,7 +248,7 @@ export function MidtransPaymentView({
         : channel === 'va'
           ? `Midtrans ${activeBank.label}`
           : `Midtrans ${selectedWallet}`;
-    completeOrder(orderCode, customer, label, mode);
+    completeOrder(orderCode, customer, label, 'midtrans-preview', items, totalIdr);
   };
 
   return (
@@ -257,7 +380,7 @@ export function MidtransPaymentView({
               <button
                 type="button"
                 onClick={() => {
-                  void handleCopyVa();
+                  void handleCopyText(mockVaNumber.replace(/\s+/g, ''));
                 }}
                 className="inline-flex h-8 items-center gap-1 border border-[var(--color-border-hover)] bg-[#FFFFFF] px-3 text-xs font-medium text-[#1A2C5E] transition-colors duration-150 hover:border-[#1A2C5E] hover:bg-[#1A2C5E] hover:text-[#FFFFFF]"
               >
@@ -327,7 +450,7 @@ export function MidtransPaymentView({
 
         <button
           type="button"
-          onClick={openCustomerForm}
+          onClick={() => openCustomerForm(customer)}
           className="inline-flex h-10 w-full items-center justify-center gap-2 border border-[var(--color-border-hover)] bg-[#FFFFFF] text-xs font-medium text-[#1A2C5E] transition-colors duration-150 hover:border-[#1A2C5E] hover:bg-[#F4F4F2]"
         >
           <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />

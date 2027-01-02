@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -35,9 +36,15 @@ export function OverlayProvider({ children }: { readonly children: ReactNode }) 
     return { kind: 'none' };
   });
 
+  const overlayKindRef = useRef(overlay.kind);
+  overlayKindRef.current = overlay.kind;
+
   useEffect(() => {
     const item = searchParams.get('item');
     if (item && isProductSlug(item)) {
+      if (overlayKindRef.current === 'cart') {
+        returnToBag();
+      }
       setOverlay((prev) =>
         prev.kind === 'product' && prev.productSlug === item
           ? prev
@@ -46,10 +53,12 @@ export function OverlayProvider({ children }: { readonly children: ReactNode }) 
       return;
     }
     setOverlay((prev) => (prev.kind === 'product' ? { kind: 'none' } : prev));
-  }, [searchParams]);
+  }, [searchParams, returnToBag]);
 
   useEffect(() => {
-    setOverlay((prev) => (prev.kind === 'mobile-nav' || prev.kind === 'cart' ? { kind: 'none' } : prev));
+    setOverlay((prev) =>
+      prev.kind === 'mobile-nav' || prev.kind === 'cart' ? { kind: 'none' } : prev,
+    );
     returnToBag();
   }, [pathname, returnToBag]);
 
@@ -97,10 +106,13 @@ export function OverlayProvider({ children }: { readonly children: ReactNode }) 
 
   const openProduct = useCallback(
     (productSlug: ProductSlug) => {
+      if (overlayKindRef.current === 'cart') {
+        returnToBag();
+      }
       setOverlay({ kind: 'product', productSlug });
       setItemParam(productSlug);
     },
-    [setItemParam],
+    [returnToBag, setItemParam],
   );
 
   const closeOverlay = useCallback(() => {

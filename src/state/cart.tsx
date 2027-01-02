@@ -33,12 +33,14 @@ type CartAction =
       readonly size: SizeCode;
     }
   | { readonly type: 'CLEAR_CART' }
-  | { readonly type: 'OPEN_CUSTOMER_FORM' }
+  | { readonly type: 'OPEN_CUSTOMER_FORM'; readonly draftCustomer?: CheckoutCustomer }
   | {
       readonly type: 'OPEN_MIDTRANS_PAYMENT';
       readonly orderCode: string;
       readonly customer: CheckoutCustomer;
       readonly mode: MidtransMode;
+      readonly items?: readonly CartLine[];
+      readonly totalIdr?: IdrAmount;
     }
   | { readonly type: 'SET_MIDTRANS_CHANNEL'; readonly channel: MidtransChannel }
   | { readonly type: 'SET_MIDTRANS_VA_BANK'; readonly vaBank: MidtransVaBank }
@@ -48,6 +50,8 @@ type CartAction =
       readonly customer: CheckoutCustomer;
       readonly paidViaLabel: string;
       readonly mode: MidtransMode;
+      readonly items?: readonly CartLine[];
+      readonly totalIdr?: IdrAmount;
     }
   | { readonly type: 'RETURN_TO_BAG' };
 
@@ -57,6 +61,33 @@ function computeSubtotal(lines: readonly CartLine[]): IdrAmount {
     0,
   );
   return idr(sum);
+}
+
+function subtractPaidLines(
+  currentLines: readonly CartLine[],
+  paidItems: readonly CartLine[],
+): CartLine[] {
+  const paidQtyByKey = new Map<string, number>();
+  for (const item of paidItems) {
+    const key = `${item.productSlug}:${item.size}`;
+    paidQtyByKey.set(key, (paidQtyByKey.get(key) ?? 0) + item.quantity);
+  }
+
+  const remaining: CartLine[] = [];
+  for (const line of currentLines) {
+    const key = `${line.productSlug}:${line.size}`;
+    const paidQty = paidQtyByKey.get(key) ?? 0;
+    if (paidQty > 0) {
+      const nextQty = line.quantity - paidQty;
+      paidQtyByKey.set(key, Math.max(0, paidQty - line.quantity));
+      if (nextQty > 0) {
+        remaining.push({ ...line, quantity: nextQty });
+      }
+    } else {
+      remaining.push(line);
+    }
+  }
+  return remaining;
 }
 
 function cartReducer(state: CartState, action: CartAction): CartState {
@@ -116,25 +147,37 @@ function cartReducer(state: CartState, action: CartAction): CartState {
       if (state.lines.length === 0) {
         return state;
       }
+      const preservedCustomer =
+        action.draftCustomer ??
+        (state.checkout.step === 'midtrans-payment'
+          ? state.checkout.customer
+          : state.checkout.step === 'customer-form'
+            ? state.checkout.draftCustomer
+            : undefined);
       return {
         ...state,
-        checkout: { step: 'customer-form' },
+        checkout: preservedCustomer
+          ? { step: 'customer-form', draftCustomer: preservedCustomer }
+          : { step: 'customer-form' },
       };
     }
     case 'OPEN_MIDTRANS_PAYMENT': {
-      if (state.lines.length === 0) {
+      const snapshotItems = action.items ?? state.lines;
+      if (snapshotItems.length === 0) {
         return state;
       }
+      const snapshotTotal = action.totalIdr ?? computeSubtotal(snapshotItems);
       return {
         ...state,
         checkout: {
           step: 'midtrans-payment',
           orderCode: action.orderCode,
-          totalIdr: computeSubtotal(state.lines),
+          totalIdr: snapshotTotal,
           customer: action.customer,
           mode: action.mode,
           channel: 'qris',
           vaBank: 'mandiri',
+          items: snapshotItems,
         },
       };
     }
@@ -157,12 +200,16 @@ function cartReducer(state: CartState, action: CartAction): CartState {
       };
     }
     case 'COMPLETE_ORDER': {
+      const paidItems =
+        action.items ??
+        (state.checkout.step === 'midtrans-payment' ? state.checkout.items : state.lines);
       const totalIdr =
-        state.checkout.step === 'midtrans-payment'
+        action.totalIdr ??
+        (state.checkout.step === 'midtrans-payment'
           ? state.checkout.totalIdr
-          : computeSubtotal(state.lines);
+          : computeSubtotal(paidItems));
       return {
-        lines: [],
+        lines: subtractPaidLines(state.lines, paidItems),
         checkout: {
           step: 'confirmed',
           orderCode: action.orderCode,
@@ -170,7 +217,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
           customer: action.customer,
           paidViaLabel: action.paidViaLabel,
           mode: action.mode,
-          items: state.lines,
+          items: paidItems,
         },
       };
     }
@@ -195,11 +242,13 @@ interface CartContextValue {
   readonly updateQty: (productSlug: ProductSlug, size: SizeCode, quantity: number) => void;
   readonly removeItem: (productSlug: ProductSlug, size: SizeCode) => void;
   readonly clearCart: () => void;
-  readonly openCustomerForm: () => void;
+  readonly openCustomerForm: (draftCustomer?: CheckoutCustomer) => void;
   readonly openMidtransPayment: (
     orderCode: string,
     customer: CheckoutCustomer,
     mode: MidtransMode,
+    items?: readonly CartLine[],
+    totalIdr?: IdrAmount,
   ) => void;
   readonly setMidtransChannel: (channel: MidtransChannel) => void;
   readonly setMidtransVaBank: (vaBank: MidtransVaBank) => void;
@@ -208,6 +257,8 @@ interface CartContextValue {
     customer: CheckoutCustomer,
     paidViaLabel: string,
     mode: MidtransMode,
+    items?: readonly CartLine[],
+    totalIdr?: IdrAmount,
   ) => void;
   readonly returnToBag: () => void;
 }
@@ -250,10 +301,27 @@ export function CartProvider({ children }: { readonly children: ReactNode }) {
   }, []);
 
   const clearCart = useCallback(() => dispatch({ type: 'CLEAR_CART' }), []);
-  const openCustomerForm = useCallback(() => dispatch({ type: 'OPEN_CUSTOMER_FORM' }), []);
+  const openCustomerForm = useCallback(
+    (draftCustomer?: CheckoutCustomer) =>
+      dispatch({ type: 'OPEN_CUSTOMER_FORM', draftCustomer }),
+    [],
+  );
   const openMidtransPayment = useCallback(
-    (orderCode: string, customer: CheckoutCustomer, mode: MidtransMode) =>
-      dispatch({ type: 'OPEN_MIDTRANS_PAYMENT', orderCode, customer, mode }),
+    (
+      orderCode: string,
+      customer: CheckoutCustomer,
+      mode: MidtransMode,
+      items?: readonly CartLine[],
+      totalIdr?: IdrAmount,
+    ) =>
+      dispatch({
+        type: 'OPEN_MIDTRANS_PAYMENT',
+        orderCode,
+        customer,
+        mode,
+        items,
+        totalIdr,
+      }),
     [],
   );
   const setMidtransChannel = useCallback(
@@ -270,7 +338,18 @@ export function CartProvider({ children }: { readonly children: ReactNode }) {
       customer: CheckoutCustomer,
       paidViaLabel: string,
       mode: MidtransMode,
-    ) => dispatch({ type: 'COMPLETE_ORDER', orderCode, customer, paidViaLabel, mode }),
+      items?: readonly CartLine[],
+      totalIdr?: IdrAmount,
+    ) =>
+      dispatch({
+        type: 'COMPLETE_ORDER',
+        orderCode,
+        customer,
+        paidViaLabel,
+        mode,
+        items,
+        totalIdr,
+      }),
     [],
   );
   const returnToBag = useCallback(() => dispatch({ type: 'RETURN_TO_BAG' }), []);

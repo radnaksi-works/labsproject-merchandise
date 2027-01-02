@@ -67,7 +67,7 @@ export function CartDrawer() {
         </div>
 
         {state.checkout.step === 'customer-form' ? (
-          <CheckoutFormView />
+          <CheckoutFormView initialCustomer={state.checkout.draftCustomer} />
         ) : state.checkout.step === 'midtrans-payment' ? (
           <MidtransPaymentView
             orderCode={state.checkout.orderCode}
@@ -76,6 +76,7 @@ export function CartDrawer() {
             mode={state.checkout.mode}
             channel={state.checkout.channel}
             vaBank={state.checkout.vaBank}
+            items={state.checkout.items}
           />
         ) : state.checkout.step === 'confirmed' ? (
           <OrderConfirmedView
@@ -193,7 +194,7 @@ export function CartDrawer() {
               </p>
               <button
                 type="button"
-                onClick={openCustomerForm}
+                onClick={() => openCustomerForm()}
                 className="inline-flex h-12 w-full items-center justify-center gap-2 border border-[#1A2C5E] bg-[#1A2C5E] text-sm font-medium text-[#FFFFFF] transition-colors duration-150 hover:bg-[#FBE773] hover:text-[#1A2C5E]"
               >
                 <span>Proceed to checkout</span>

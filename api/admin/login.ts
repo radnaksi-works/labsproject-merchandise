@@ -1,12 +1,12 @@
 import {
   adminJson,
   assertSameOrigin,
-  checkLoginRateLimit,
   clearFailedLogins,
   createSessionCookie,
   getClientIp,
   isAdminConfigured,
-  recordFailedLogin,
+  isPlainObject,
+  reserveLoginAttempt,
   verifyPasscode,
 } from '../_lib/adminAuth.js';
 import { getOrdersStorageMode } from '../_lib/ordersStore.js';
@@ -31,7 +31,7 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const ip = getClientIp(request);
-    const rateCheck = checkLoginRateLimit(ip);
+    const rateCheck = reserveLoginAttempt(ip);
     if (rateCheck.blocked) {
       console.error('Admin login rate-limited for IP:', ip);
       return adminJson(
@@ -43,11 +43,20 @@ export async function POST(request: Request): Promise<Response> {
       );
     }
 
-    const body = (await request.json().catch(() => ({}))) as { readonly passcode?: unknown };
-    const candidate = typeof body.passcode === 'string' ? body.passcode : '';
+    let rawBody: unknown;
+    try {
+      rawBody = await request.json();
+    } catch {
+      return adminJson({ error: 'Invalid request body.' }, 400);
+    }
+
+    if (!isPlainObject(rawBody)) {
+      return adminJson({ error: 'Invalid request body.' }, 400);
+    }
+
+    const candidate = typeof rawBody.passcode === 'string' ? rawBody.passcode : '';
 
     if (!candidate || !verifyPasscode(candidate)) {
-      recordFailedLogin(ip);
       return adminJson({ error: 'Invalid passcode.' }, 401);
     }
 

@@ -1,5 +1,11 @@
-import { adminJson, assertSameOrigin, verifyAdminSession } from '../_lib/adminAuth.js';
 import {
+  adminJson,
+  assertSameOrigin,
+  isPlainObject,
+  verifyAdminSession,
+} from '../_lib/adminAuth.js';
+import {
+  getOrderByCode,
   getOrdersStorageMode,
   listOrders,
   updateOrderStatus,
@@ -38,31 +44,60 @@ export async function PATCH(request: Request): Promise<Response> {
       return adminJson({ error: 'Unauthorized.' }, 401);
     }
 
-    const body = (await request.json().catch(() => ({}))) as {
-      readonly orderCode?: unknown;
-      readonly fulfillmentStatus?: unknown;
-      readonly paymentStatus?: unknown;
-    };
+    let rawBody: unknown;
+    try {
+      rawBody = await request.json();
+    } catch {
+      return adminJson({ error: 'Invalid request body.' }, 400);
+    }
 
-    const orderCode = typeof body.orderCode === 'string' ? body.orderCode.trim() : '';
+    if (!isPlainObject(rawBody)) {
+      return adminJson({ error: 'Invalid request body.' }, 400);
+    }
+
+    const orderCode = typeof rawBody.orderCode === 'string' ? rawBody.orderCode.trim() : '';
     if (!/^WSP-27-[A-Z0-9]{4,12}$/.test(orderCode)) {
       return adminJson({ error: 'Invalid order code.' }, 400);
     }
 
-    const fulfillmentStatus =
-      typeof body.fulfillmentStatus === 'string' &&
-      VALID_FULFILLMENT_STATUSES.has(body.fulfillmentStatus as OrderFulfillmentStatus)
-        ? (body.fulfillmentStatus as OrderFulfillmentStatus)
-        : undefined;
+    let fulfillmentStatus: OrderFulfillmentStatus | undefined;
+    if (rawBody.fulfillmentStatus !== undefined) {
+      if (
+        typeof rawBody.fulfillmentStatus !== 'string' ||
+        !VALID_FULFILLMENT_STATUSES.has(rawBody.fulfillmentStatus as OrderFulfillmentStatus)
+      ) {
+        return adminJson({ error: 'Invalid fulfillmentStatus.' }, 400);
+      }
+      fulfillmentStatus = rawBody.fulfillmentStatus as OrderFulfillmentStatus;
+    }
 
-    const paymentStatus =
-      typeof body.paymentStatus === 'string' &&
-      VALID_PAYMENT_STATUSES.has(body.paymentStatus as OrderPaymentStatus)
-        ? (body.paymentStatus as OrderPaymentStatus)
-        : undefined;
+    let paymentStatus: OrderPaymentStatus | undefined;
+    if (rawBody.paymentStatus !== undefined) {
+      if (
+        typeof rawBody.paymentStatus !== 'string' ||
+        !VALID_PAYMENT_STATUSES.has(rawBody.paymentStatus as OrderPaymentStatus)
+      ) {
+        return adminJson({ error: 'Invalid paymentStatus.' }, 400);
+      }
+      paymentStatus = rawBody.paymentStatus as OrderPaymentStatus;
+    }
 
     if (!fulfillmentStatus && !paymentStatus) {
       return adminJson({ error: 'No valid status field provided.' }, 400);
+    }
+
+    const existing = await getOrderByCode(orderCode);
+    if (!existing) {
+      return adminJson({ error: 'Order not found.' }, 404);
+    }
+
+    if (existing.paymentStatus === 'paid' && paymentStatus !== undefined && paymentStatus !== 'paid') {
+      return adminJson({ error: 'Cannot downgrade a paid order.' }, 409);
+    }
+
+    const effectivePaymentStatus = paymentStatus ?? existing.paymentStatus;
+    if (fulfillmentStatus === 'picked_up' && effectivePaymentStatus !== 'paid') {
+      return adminJson({ error: 'Cannot mark an unpaid order as picked up.' }, 409);
     }
 
     const updated = await updateOrderStatus(orderCode, {

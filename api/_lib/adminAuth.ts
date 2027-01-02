@@ -23,6 +23,14 @@ export const ADMIN_SECURITY_HEADERS: Readonly<Record<string, string>> = {
   'X-Robots-Tag': 'noindex, nofollow',
 };
 
+export function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return false;
+  }
+  const proto = Object.getPrototypeOf(value) as unknown;
+  return proto === Object.prototype || proto === null;
+}
+
 export function adminJson(
   data: unknown,
   status = 200,
@@ -75,6 +83,9 @@ export function getClientIp(request: Request): string {
       return first;
     }
   }
+  if (process.env.VERCEL) {
+    return 'unknown';
+  }
   const realIp = request.headers.get('x-real-ip')?.trim();
   if (realIp) {
     return realIp;
@@ -89,17 +100,14 @@ export function getClientIp(request: Request): string {
   return 'local';
 }
 
-export function checkLoginRateLimit(ip: string): {
+export function reserveLoginAttempt(ip: string): {
   readonly blocked: boolean;
   readonly retryAfterSeconds: number;
 } {
   const now = Date.now();
   const entry = failedAttemptsByIp.get(ip);
-  if (!entry) {
-    return { blocked: false, retryAfterSeconds: 0 };
-  }
-  if (now >= entry.resetAt) {
-    failedAttemptsByIp.delete(ip);
+  if (!entry || now >= entry.resetAt) {
+    failedAttemptsByIp.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
     return { blocked: false, retryAfterSeconds: 0 };
   }
   if (entry.count >= RATE_LIMIT_MAX_ATTEMPTS) {
@@ -108,17 +116,8 @@ export function checkLoginRateLimit(ip: string): {
       retryAfterSeconds: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)),
     };
   }
-  return { blocked: false, retryAfterSeconds: 0 };
-}
-
-export function recordFailedLogin(ip: string): void {
-  const now = Date.now();
-  const entry = failedAttemptsByIp.get(ip);
-  if (!entry || now >= entry.resetAt) {
-    failedAttemptsByIp.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return;
-  }
   entry.count += 1;
+  return { blocked: false, retryAfterSeconds: 0 };
 }
 
 export function clearFailedLogins(ip: string): void {
@@ -153,16 +152,21 @@ export function assertSameOrigin(request: Request): boolean {
 
   const origin = request.headers.get('origin');
   if (!origin) {
-    return true;
+    return false;
   }
 
   try {
     const originUrl = new URL(origin);
-    const hostHeader =
-      request.headers.get('x-forwarded-host') ??
-      request.headers.get('host') ??
-      new URL(request.url).host;
-    return originUrl.host.toLowerCase() === hostHeader.toLowerCase();
+    if (originUrl.protocol !== 'http:' && originUrl.protocol !== 'https:') {
+      return false;
+    }
+    const requestHost = new URL(request.url).host;
+    const hostHeader = request.headers.get('host')?.trim();
+    const expectedHost = hostHeader || requestHost;
+    return (
+      originUrl.host.toLowerCase() === expectedHost.toLowerCase() &&
+      originUrl.host.toLowerCase() === requestHost.toLowerCase()
+    );
   } catch {
     return false;
   }
@@ -260,9 +264,12 @@ export function verifyAdminSession(request: Request): boolean {
   }
 
   try {
-    const decoded = JSON.parse(
+    const decoded: unknown = JSON.parse(
       Buffer.from(payloadB64, 'base64url').toString('utf8'),
-    ) as { readonly role?: string; readonly exp?: number };
+    );
+    if (!isPlainObject(decoded)) {
+      return false;
+    }
     if (decoded.role !== 'bph-admin') {
       return false;
     }

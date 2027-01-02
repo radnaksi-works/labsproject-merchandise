@@ -16,7 +16,14 @@
       ]
     },
     {
-      "source": "/admin",
+      "source": "/([aA][dD][mM][iI][nN])",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Cache-Control", "value": "no-store, private" }
+      ]
+    },
+    {
+      "source": "/([aA][dD][mM][iI][nN])/(.*)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
         { "key": "Cache-Control", "value": "no-store, private" }

@@ -261,7 +261,10 @@ export function AdminPage() {
       let total = 0;
       for (const order of paidOrders) {
         for (const item of order.items) {
-          if (item.productSlug === product.slug && item.size in counts) {
+          if (
+            item.productSlug === product.slug &&
+            Object.prototype.hasOwnProperty.call(counts, item.size)
+          ) {
             const sizeKey = item.size as SizeCode;
             counts[sizeKey] += item.quantity;
             total += item.quantity;

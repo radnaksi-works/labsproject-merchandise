@@ -23,7 +23,10 @@ export type MidtransMode = 'midtrans-live' | 'midtrans-preview';
 
 export type CheckoutState =
   | { readonly step: 'bag' }
-  | { readonly step: 'customer-form' }
+  | {
+      readonly step: 'customer-form';
+      readonly draftCustomer?: CheckoutCustomer;
+    }
   | {
       readonly step: 'midtrans-payment';
       readonly orderCode: string;
@@ -32,6 +35,7 @@ export type CheckoutState =
       readonly mode: MidtransMode;
       readonly channel: MidtransChannel;
       readonly vaBank: MidtransVaBank;
+      readonly items: readonly CartLine[];
     }
   | {
       readonly step: 'confirmed';

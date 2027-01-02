@@ -1,38 +1,91 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { getOrderByCode, updateOrderStatus } from '../_lib/ordersStore.js';
+import { isPlainObject } from '../_lib/adminAuth.js';
+import {
+  getOrderByCode,
+  updateOrderStatus,
+  type OrderPaymentStatus,
+} from '../_lib/ordersStore.js';
 
-interface MidtransNotification {
-  readonly order_id?: string;
-  readonly status_code?: string;
-  readonly gross_amount?: string;
-  readonly signature_key?: string;
-  readonly transaction_status?: string;
-  readonly payment_type?: string;
-  readonly fraud_status?: string;
+interface VerifiedMidtransPayload {
+  readonly orderId: string;
+  readonly statusCode: string;
+  readonly grossAmount: string;
+  readonly signatureKey: string;
+  readonly transactionStatus: string;
+  readonly paymentType: string;
+  readonly fraudStatus: string;
 }
 
-function verifySignature(payload: MidtransNotification, signingKey: string): boolean {
-  const orderId = payload.order_id ?? '';
-  const statusCode = payload.status_code ?? '';
-  const grossAmount = payload.gross_amount ?? '';
-  const incomingSig = payload.signature_key ?? '';
+function parseWebhookPayload(raw: unknown): VerifiedMidtransPayload | null {
+  if (!isPlainObject(raw)) {
+    return null;
+  }
+  if (
+    typeof raw.order_id !== 'string' ||
+    typeof raw.status_code !== 'string' ||
+    typeof raw.gross_amount !== 'string' ||
+    typeof raw.signature_key !== 'string'
+  ) {
+    return null;
+  }
+  if (raw.order_id.length === 0 || raw.order_id !== raw.order_id.trim()) {
+    return null;
+  }
+  return {
+    orderId: raw.order_id,
+    statusCode: raw.status_code,
+    grossAmount: raw.gross_amount,
+    signatureKey: raw.signature_key,
+    transactionStatus: typeof raw.transaction_status === 'string' ? raw.transaction_status : '',
+    paymentType: typeof raw.payment_type === 'string' ? raw.payment_type : '',
+    fraudStatus: typeof raw.fraud_status === 'string' ? raw.fraud_status : '',
+  };
+}
 
-  if (!orderId || !statusCode || !grossAmount || !incomingSig) {
+function verifySignature(payload: VerifiedMidtransPayload, signingKey: string): boolean {
+  if (!payload.orderId || !payload.statusCode || !payload.grossAmount || !payload.signatureKey) {
     return false;
   }
 
   const expectedHex = createHash('sha512')
-    .update(`${orderId}${statusCode}${grossAmount}${signingKey}`)
+    .update(`${payload.orderId}${payload.statusCode}${payload.grossAmount}${signingKey}`)
     .digest('hex');
 
   const expectedBuf = Buffer.from(expectedHex, 'utf8');
-  const incomingBuf = Buffer.from(incomingSig, 'utf8');
+  const incomingBuf = Buffer.from(payload.signatureKey, 'utf8');
 
   if (expectedBuf.length !== incomingBuf.length) {
     return false;
   }
 
   return timingSafeEqual(expectedBuf, incomingBuf);
+}
+
+function resolvePaymentStatus(payload: VerifiedMidtransPayload): OrderPaymentStatus {
+  const { statusCode, transactionStatus, fraudStatus } = payload;
+
+  if (statusCode === '200') {
+    if (
+      transactionStatus === 'settlement' &&
+      fraudStatus !== 'deny' &&
+      fraudStatus !== 'challenge'
+    ) {
+      return 'paid';
+    }
+    if (transactionStatus === 'capture' && fraudStatus === 'accept') {
+      return 'paid';
+    }
+  }
+
+  if (
+    transactionStatus === 'pending' ||
+    (transactionStatus === 'capture' && fraudStatus === 'challenge') ||
+    (transactionStatus === 'settlement' && fraudStatus === 'challenge')
+  ) {
+    return 'pending';
+  }
+
+  return 'failed';
 }
 
 export async function POST(request: Request): Promise<Response> {
@@ -47,68 +100,73 @@ export async function POST(request: Request): Promise<Response> {
       return Response.json({ error: 'Midtrans webhook not configured.' }, { status: 503 });
     }
 
-    const payload = (await request.json().catch(() => ({}))) as MidtransNotification;
+    let rawBody: unknown;
+    try {
+      rawBody = await request.json();
+    } catch {
+      return Response.json({ error: 'Invalid webhook payload.' }, { status: 400 });
+    }
+
+    const payload = parseWebhookPayload(rawBody);
+    if (!payload) {
+      return Response.json({ error: 'Invalid webhook payload.' }, { status: 400 });
+    }
 
     if (!verifySignature(payload, signingKey)) {
-      console.error('Midtrans webhook rejected invalid signature for order:', payload.order_id);
+      console.error('Midtrans webhook rejected invalid signature for order:', payload.orderId);
       return Response.json({ error: 'Invalid signature.' }, { status: 403 });
     }
 
-    const orderId = payload.order_id?.trim() ?? '';
-    if (!orderId) {
-      return Response.json({ error: 'Missing order_id.' }, { status: 400 });
-    }
-
-    const existingOrder = await getOrderByCode(orderId);
+    const existingOrder = await getOrderByCode(payload.orderId);
     if (!existingOrder) {
-      console.error('Midtrans webhook received unknown order:', orderId);
+      console.error('Midtrans webhook received unknown order:', payload.orderId);
       return Response.json({ error: 'Order not found.' }, { status: 404 });
     }
 
-    const reportedAmount = Math.round(Number(payload.gross_amount ?? 'NaN'));
-    if (!Number.isFinite(reportedAmount) || reportedAmount !== existingOrder.totalIdr) {
+    if (!/^\d+(?:\.00?)?$/.test(payload.grossAmount)) {
+      console.error('Midtrans webhook non-integer gross_amount:', {
+        orderId: payload.orderId,
+        reported: payload.grossAmount,
+      });
+      return Response.json({ error: 'Invalid gross_amount format.' }, { status: 400 });
+    }
+
+    const reportedAmount = Number(payload.grossAmount);
+    if (!Number.isSafeInteger(reportedAmount) || reportedAmount !== existingOrder.totalIdr) {
       console.error('Midtrans webhook amount mismatch:', {
-        orderId,
+        orderId: payload.orderId,
         expected: existingOrder.totalIdr,
-        reported: payload.gross_amount,
+        reported: payload.grossAmount,
       });
       return Response.json({ error: 'Gross amount mismatch.' }, { status: 400 });
     }
 
-    const txStatus = payload.transaction_status ?? 'unknown';
-    const fraudStatus = payload.fraud_status ?? 'accept';
-
-    const nextStatus =
-      txStatus === 'settlement' || (txStatus === 'capture' && fraudStatus === 'accept')
-        ? 'paid'
-        : txStatus === 'pending'
-          ? 'pending'
-          : 'failed';
+    const nextStatus = resolvePaymentStatus(payload);
 
     if (existingOrder.paymentStatus === 'paid' && nextStatus !== 'paid') {
       return Response.json({
         received: true,
-        orderId,
+        orderId: payload.orderId,
         orderStatus: 'paid',
         preserved: true,
       });
     }
 
-    const updated = await updateOrderStatus(orderId, {
+    const updated = await updateOrderStatus(payload.orderId, {
       paymentStatus: nextStatus,
-      paymentMethod: payload.payment_type
-        ? `Midtrans (${payload.payment_type.toUpperCase()})`
+      paymentMethod: payload.paymentType
+        ? `Midtrans (${payload.paymentType.toUpperCase()})`
         : 'Midtrans',
     });
 
     if (!updated) {
-      console.error('Midtrans webhook failed to persist order status:', orderId);
+      console.error('Midtrans webhook failed to persist order status:', payload.orderId);
       return Response.json({ error: 'Order update failed.' }, { status: 500 });
     }
 
     return Response.json({
       received: true,
-      orderId,
+      orderId: payload.orderId,
       orderStatus: updated.paymentStatus,
     });
   } catch (error) {

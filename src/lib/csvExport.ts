@@ -22,10 +22,10 @@ export interface AdminOrder {
   readonly fulfillmentStatus: 'pending' | 'picked_up';
 }
 
-const FORMULA_PREFIX = /^[\s]*[=+\-@\t\r]/;
+const FORMULA_PREFIX = /^[\s\u0000-\u001f]*[=+\-@|]/;
 
 export function sanitizeCsvCell(value: string | number): string {
-  const raw = String(value);
+  const raw = String(value).replace(/\u0000/g, '');
   const neutralized = FORMULA_PREFIX.test(raw) ? `'${raw}` : raw;
   if (/[",\n\r]/.test(neutralized)) {
     return `"${neutralized.replace(/"/g, '""')}"`;
@@ -60,9 +60,9 @@ export function buildOrdersCsv(orders: readonly AdminOrder[]): string {
       order.fullName,
       order.email,
       order.phone,
-      order.instagram || '-',
+      order.instagram || '',
       order.fulfillment === 'pickup' ? 'Self-Pickup' : 'Buyer-Arranged Courier',
-      order.pickupNote || '-',
+      order.pickupNote || '',
       itemsText,
       order.totalIdr,
       order.paymentMethod,

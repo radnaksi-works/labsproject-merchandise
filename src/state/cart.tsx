@@ -23,7 +23,14 @@ import type {
   MidtransVaBank,
   PendingOrderRecord,
 } from '../types/cart';
-import { idr, type IdrAmount, type ProductSlug, type SizeCode } from '../types/catalog';
+import {
+  idr,
+  type IdrAmount,
+  type Product,
+  type ProductSlug,
+  type SizeCode,
+} from '../types/catalog';
+import { useStorefront } from './storefront';
 
 type CartAction =
   | { readonly type: 'ADD_ITEM'; readonly productSlug: ProductSlug; readonly size: SizeCode }
@@ -64,11 +71,20 @@ type CartAction =
     }
   | { readonly type: 'RETURN_TO_BAG' };
 
-function computeSubtotal(lines: readonly CartLine[]): IdrAmount {
-  const sum = lines.reduce(
-    (acc, line) => acc + PRODUCT_BY_SLUG[line.productSlug].retailPriceIdr * line.quantity,
-    0,
-  );
+function computeSubtotal(
+  lines: readonly CartLine[],
+  productBySlug: Readonly<Record<string, Product>>,
+): IdrAmount {
+  const sum = lines.reduce((acc, line) => {
+    const prod =
+      (Object.prototype.hasOwnProperty.call(productBySlug, line.productSlug)
+        ? productBySlug[line.productSlug]
+        : undefined) ??
+      (Object.prototype.hasOwnProperty.call(PRODUCT_BY_SLUG, line.productSlug)
+        ? PRODUCT_BY_SLUG[line.productSlug as keyof typeof PRODUCT_BY_SLUG]
+        : undefined);
+    return acc + (prod ? prod.retailPriceIdr * line.quantity : 0);
+  }, 0);
   return idr(sum);
 }
 
@@ -99,31 +115,52 @@ function subtractPaidLines(
   return remaining;
 }
 
-function cartReducer(state: CartState, action: CartAction): CartState {
-  switch (action.type) {
-    case 'ADD_ITEM': {
-      const idx = state.lines.findIndex(
-        (l) => l.productSlug === action.productSlug && l.size === action.size,
-      );
-      const nextLines =
-        idx >= 0
-          ? state.lines.map((line, i) =>
-              i === idx
-                ? { ...line, quantity: Math.min(MAX_LINE_QTY, line.quantity + 1) }
-                : line,
-            )
-          : [
-              ...state.lines,
-              { productSlug: action.productSlug, size: action.size, quantity: 1 },
-            ];
-      return { ...state, lines: nextLines, checkout: { step: 'bag' } };
-    }
-    case 'UPDATE_QTY': {
-      if (!Number.isFinite(action.quantity)) {
-        return state;
+function createCartReducer(productBySlug: Readonly<Record<string, Product>>) {
+  return function cartReducer(state: CartState, action: CartAction): CartState {
+    switch (action.type) {
+      case 'ADD_ITEM': {
+        const idx = state.lines.findIndex(
+          (l) => l.productSlug === action.productSlug && l.size === action.size,
+        );
+        const nextLines =
+          idx >= 0
+            ? state.lines.map((line, i) =>
+                i === idx
+                  ? { ...line, quantity: Math.min(MAX_LINE_QTY, line.quantity + 1) }
+                  : line,
+              )
+            : [
+                ...state.lines,
+                { productSlug: action.productSlug, size: action.size, quantity: 1 },
+              ];
+        return { ...state, lines: nextLines, checkout: { step: 'bag' } };
       }
-      const floored = Math.floor(action.quantity);
-      if (floored <= 0) {
+      case 'UPDATE_QTY': {
+        if (!Number.isFinite(action.quantity)) {
+          return state;
+        }
+        const floored = Math.floor(action.quantity);
+        if (floored <= 0) {
+          return {
+            ...state,
+            lines: state.lines.filter(
+              (l) => !(l.productSlug === action.productSlug && l.size === action.size),
+            ),
+            checkout: { step: 'bag' },
+          };
+        }
+        const clamped = Math.min(MAX_LINE_QTY, floored);
+        return {
+          ...state,
+          lines: state.lines.map((l) =>
+            l.productSlug === action.productSlug && l.size === action.size
+              ? { ...l, quantity: clamped }
+              : l,
+          ),
+          checkout: { step: 'bag' },
+        };
+      }
+      case 'REMOVE_ITEM': {
         return {
           ...state,
           lines: state.lines.filter(
@@ -132,168 +169,150 @@ function cartReducer(state: CartState, action: CartAction): CartState {
           checkout: { step: 'bag' },
         };
       }
-      const clamped = Math.min(MAX_LINE_QTY, floored);
-      return {
-        ...state,
-        lines: state.lines.map((l) =>
-          l.productSlug === action.productSlug && l.size === action.size
-            ? { ...l, quantity: clamped }
-            : l,
-        ),
-        checkout: { step: 'bag' },
-      };
-    }
-    case 'REMOVE_ITEM': {
-      return {
-        ...state,
-        lines: state.lines.filter(
-          (l) => !(l.productSlug === action.productSlug && l.size === action.size),
-        ),
-        checkout: { step: 'bag' },
-      };
-    }
-    case 'CLEAR_CART': {
-      return { ...state, lines: [], checkout: { step: 'bag' } };
-    }
-    case 'OPEN_CUSTOMER_FORM': {
-      if (state.lines.length === 0) {
-        return state;
+      case 'CLEAR_CART': {
+        return { ...state, lines: [], checkout: { step: 'bag' } };
       }
-      const preservedCustomer =
-        action.draftCustomer ??
-        (state.checkout.step === 'midtrans-payment'
-          ? state.checkout.customer
-          : state.checkout.step === 'customer-form'
-            ? state.checkout.draftCustomer
-            : undefined);
-      return {
-        ...state,
-        checkout: preservedCustomer
-          ? { step: 'customer-form', draftCustomer: preservedCustomer }
-          : { step: 'customer-form' },
-      };
-    }
-    case 'OPEN_MIDTRANS_PAYMENT': {
-      const snapshotItems = action.items ?? state.lines;
-      if (snapshotItems.length === 0) {
-        return state;
+      case 'OPEN_CUSTOMER_FORM': {
+        if (state.lines.length === 0) {
+          return state;
+        }
+        const preservedCustomer =
+          action.draftCustomer ??
+          (state.checkout.step === 'midtrans-payment'
+            ? state.checkout.customer
+            : state.checkout.step === 'customer-form'
+              ? state.checkout.draftCustomer
+              : undefined);
+        return {
+          ...state,
+          checkout: preservedCustomer
+            ? { step: 'customer-form', draftCustomer: preservedCustomer }
+            : { step: 'customer-form' },
+        };
       }
-      const snapshotTotal = action.totalIdr ?? computeSubtotal(snapshotItems);
-      const nextLines =
-        action.mode === 'midtrans-live'
-          ? subtractPaidLines(state.lines, snapshotItems)
-          : state.lines;
-      const safeRedirect = getSafeMidtransRedirectUrl(action.redirectUrl) ?? '';
-      const nextPendingOrder: PendingOrderRecord | null =
-        action.mode === 'midtrans-live'
-          ? {
-              orderCode: action.orderCode,
-              createdAt: Date.now(),
-              totalIdr: snapshotTotal,
-              customer: action.customer,
-              items: snapshotItems,
-              redirectUrl: safeRedirect,
-            }
-          : state.pendingOrder;
-      return {
-        lines: nextLines,
-        pendingOrder: nextPendingOrder,
-        checkout: {
-          step: 'midtrans-payment',
-          orderCode: action.orderCode,
-          totalIdr: snapshotTotal,
-          customer: action.customer,
-          mode: action.mode,
-          channel: 'qris',
-          vaBank: 'mandiri',
-          items: snapshotItems,
-          redirectUrl: safeRedirect,
-        },
-      };
-    }
-    case 'RESUME_PENDING_ORDER': {
-      if (!state.pendingOrder) {
-        return state;
+      case 'OPEN_MIDTRANS_PAYMENT': {
+        const snapshotItems = action.items ?? state.lines;
+        if (snapshotItems.length === 0) {
+          return state;
+        }
+        const snapshotTotal =
+          action.totalIdr ?? computeSubtotal(snapshotItems, productBySlug);
+        const nextLines =
+          action.mode === 'midtrans-live'
+            ? subtractPaidLines(state.lines, snapshotItems)
+            : state.lines;
+        const safeRedirect = getSafeMidtransRedirectUrl(action.redirectUrl) ?? '';
+        const nextPendingOrder: PendingOrderRecord | null =
+          action.mode === 'midtrans-live'
+            ? {
+                orderCode: action.orderCode,
+                createdAt: Date.now(),
+                totalIdr: snapshotTotal,
+                customer: action.customer,
+                items: snapshotItems,
+                redirectUrl: safeRedirect,
+              }
+            : state.pendingOrder;
+        return {
+          lines: nextLines,
+          pendingOrder: nextPendingOrder,
+          checkout: {
+            step: 'midtrans-payment',
+            orderCode: action.orderCode,
+            totalIdr: snapshotTotal,
+            customer: action.customer,
+            mode: action.mode,
+            channel: 'qris',
+            vaBank: 'mandiri',
+            items: snapshotItems,
+            redirectUrl: safeRedirect,
+          },
+        };
       }
-      return {
-        ...state,
-        checkout: {
-          step: 'midtrans-payment',
-          orderCode: state.pendingOrder.orderCode,
-          totalIdr: state.pendingOrder.totalIdr,
-          customer: state.pendingOrder.customer,
-          mode: 'midtrans-live',
-          channel: 'qris',
-          vaBank: 'mandiri',
-          items: state.pendingOrder.items,
-          redirectUrl: state.pendingOrder.redirectUrl,
-        },
-      };
-    }
-    case 'DISMISS_PENDING_ORDER': {
-      return {
-        ...state,
-        pendingOrder: null,
-        checkout:
-          state.checkout.step === 'midtrans-payment' ? { step: 'bag' } : state.checkout,
-      };
-    }
-    case 'SET_MIDTRANS_CHANNEL': {
-      if (state.checkout.step !== 'midtrans-payment') {
-        return state;
+      case 'RESUME_PENDING_ORDER': {
+        if (!state.pendingOrder) {
+          return state;
+        }
+        return {
+          ...state,
+          checkout: {
+            step: 'midtrans-payment',
+            orderCode: state.pendingOrder.orderCode,
+            totalIdr: state.pendingOrder.totalIdr,
+            customer: state.pendingOrder.customer,
+            mode: 'midtrans-live',
+            channel: 'qris',
+            vaBank: 'mandiri',
+            items: state.pendingOrder.items,
+            redirectUrl: state.pendingOrder.redirectUrl,
+          },
+        };
       }
-      return {
-        ...state,
-        checkout: { ...state.checkout, channel: action.channel },
-      };
-    }
-    case 'SET_MIDTRANS_VA_BANK': {
-      if (state.checkout.step !== 'midtrans-payment') {
-        return state;
+      case 'DISMISS_PENDING_ORDER': {
+        return {
+          ...state,
+          pendingOrder: null,
+          checkout:
+            state.checkout.step === 'midtrans-payment' ? { step: 'bag' } : state.checkout,
+        };
       }
-      return {
-        ...state,
-        checkout: { ...state.checkout, vaBank: action.vaBank },
-      };
-    }
-    case 'COMPLETE_ORDER': {
-      const paidItems =
-        action.items ??
-        (state.checkout.step === 'midtrans-payment' ? state.checkout.items : state.lines);
-      const totalIdr =
-        action.totalIdr ??
-        (state.checkout.step === 'midtrans-payment'
-          ? state.checkout.totalIdr
-          : computeSubtotal(paidItems));
-      const nextPendingOrder =
-        state.pendingOrder && state.pendingOrder.orderCode === action.orderCode
-          ? null
-          : state.pendingOrder;
-      return {
-        lines: subtractPaidLines(state.lines, paidItems),
-        pendingOrder: nextPendingOrder,
-        checkout: {
-          step: 'confirmed',
-          orderCode: action.orderCode,
-          totalIdr,
-          customer: action.customer,
-          paidViaLabel: action.paidViaLabel,
-          mode: action.mode,
-          items: paidItems,
-        },
-      };
-    }
-    case 'RETURN_TO_BAG': {
-      if (state.checkout.step === 'bag') {
-        return state;
+      case 'SET_MIDTRANS_CHANNEL': {
+        if (state.checkout.step !== 'midtrans-payment') {
+          return state;
+        }
+        return {
+          ...state,
+          checkout: { ...state.checkout, channel: action.channel },
+        };
       }
-      return { ...state, checkout: { step: 'bag' } };
+      case 'SET_MIDTRANS_VA_BANK': {
+        if (state.checkout.step !== 'midtrans-payment') {
+          return state;
+        }
+        return {
+          ...state,
+          checkout: { ...state.checkout, vaBank: action.vaBank },
+        };
+      }
+      case 'COMPLETE_ORDER': {
+        const paidItems =
+          action.items ??
+          (state.checkout.step === 'midtrans-payment' ? state.checkout.items : state.lines);
+        const totalIdr =
+          action.totalIdr ??
+          (state.checkout.step === 'midtrans-payment'
+            ? state.checkout.totalIdr
+            : computeSubtotal(paidItems, productBySlug));
+        const nextPendingOrder =
+          state.pendingOrder && state.pendingOrder.orderCode === action.orderCode
+            ? null
+            : state.pendingOrder;
+        return {
+          lines: subtractPaidLines(state.lines, paidItems),
+          pendingOrder: nextPendingOrder,
+          checkout: {
+            step: 'confirmed',
+            orderCode: action.orderCode,
+            totalIdr,
+            customer: action.customer,
+            paidViaLabel: action.paidViaLabel,
+            mode: action.mode,
+            items: paidItems,
+          },
+        };
+      }
+      case 'RETURN_TO_BAG': {
+        if (state.checkout.step === 'bag') {
+          return state;
+        }
+        return { ...state, checkout: { step: 'bag' } };
+      }
+      default: {
+        const _exhaustive: never = action;
+        return _exhaustive;
+      }
     }
-    default: {
-      const _exhaustive: never = action;
-      return _exhaustive;
-    }
-  }
+  };
 }
 
 interface CartContextValue {
@@ -330,16 +349,14 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-function initCartState(): CartState {
-  return {
-    lines: loadCartLines(),
-    checkout: { step: 'bag' },
-    pendingOrder: loadPendingOrder(),
-  };
-}
-
 export function CartProvider({ children }: { readonly children: ReactNode }) {
-  const [state, dispatch] = useReducer(cartReducer, undefined, initCartState);
+  const { productBySlug } = useStorefront();
+  const reducer = useMemo(() => createCartReducer(productBySlug), [productBySlug]);
+  const [state, dispatch] = useReducer(reducer, productBySlug, (map): CartState => ({
+    lines: loadCartLines(map),
+    checkout: { step: 'bag' },
+    pendingOrder: loadPendingOrder(map),
+  }));
 
   useEffect(() => {
     saveCartLines(state.lines);
@@ -349,7 +366,10 @@ export function CartProvider({ children }: { readonly children: ReactNode }) {
     savePendingOrder(state.pendingOrder);
   }, [state.pendingOrder]);
 
-  const subtotalIdr = useMemo(() => computeSubtotal(state.lines), [state.lines]);
+  const subtotalIdr = useMemo(
+    () => computeSubtotal(state.lines, productBySlug),
+    [state.lines, productBySlug],
+  );
   const totalCount = useMemo(
     () => state.lines.reduce((acc, line) => acc + line.quantity, 0),
     [state.lines],

@@ -17,3 +17,17 @@ CREATE TABLE IF NOT EXISTS public.wisperia_orders (
 ALTER TABLE public.wisperia_orders ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON public.wisperia_orders FROM anon, authenticated;
+
+CREATE TABLE IF NOT EXISTS public.wisperia_storefront_config (
+  id TEXT PRIMARY KEY,
+  config JSONB NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.wisperia_storefront_config ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON public.wisperia_storefront_config FROM anon, authenticated;
+
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('wisperia-media', 'wisperia-media', true)
+ON CONFLICT (id) DO NOTHING;

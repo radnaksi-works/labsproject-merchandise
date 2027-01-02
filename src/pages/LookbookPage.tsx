@@ -1,12 +1,13 @@
 import { ArrowUpRight } from 'lucide-react';
 import { SeoHead } from '../components/editorial/SeoHead';
-import { LOOKBOOK_FRAMES } from '../data/lookbook';
-import { PRODUCT_BY_SLUG } from '../data/products';
 import { formatIdr } from '../lib/currency';
 import { useOverlay } from '../state/overlay';
+import { useStorefront } from '../state/storefront';
 
 export function LookbookPage() {
+  const { config, getProductBySlug, visibleProducts } = useStorefront();
   const { openProduct } = useOverlay();
+  const fallbackProduct = visibleProducts[0];
 
   return (
     <>
@@ -26,14 +27,16 @@ export function LookbookPage() {
             </h1>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-[var(--color-ink-muted)]">
-            Four editorial plates shot in twilight studio light. Select any garment credit to inspect fabric specs and centimeter sizing.
+            Editorial plates shot in twilight studio light. Select any garment credit to inspect fabric specs and centimeter sizing.
           </p>
         </header>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {LOOKBOOK_FRAMES.map((frame, index) => {
-            const featured = PRODUCT_BY_SLUG[frame.featuredSlug];
-            const isWide = index === LOOKBOOK_FRAMES.length - 1;
+          {config.lookbookFrames.map((frame, index) => {
+            const featured = getProductBySlug(frame.featuredSlug) ?? fallbackProduct;
+            const isWide =
+              config.lookbookFrames.length >= 4 &&
+              index === config.lookbookFrames.length - 1;
             return (
               <figure
                 key={frame.id}
@@ -67,19 +70,21 @@ export function LookbookPage() {
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => openProduct(featured.slug)}
-                    className={`inline-flex h-10 items-center justify-between gap-3 border border-[var(--color-border-hover)] bg-[#FFFFFF] px-4 text-left text-xs font-medium text-[#1A2C5E] transition-colors duration-150 hover:border-[#1A2C5E] hover:bg-[#1A2C5E] hover:text-[#FFFFFF] ${
-                      isWide ? '' : 'w-full'
-                    }`}
-                  >
-                    <span className="truncate">{featured.name}</span>
-                    <span className="font-mono-meta inline-flex shrink-0 items-center gap-1 whitespace-nowrap">
-                      <span>{formatIdr(featured.retailPriceIdr)}</span>
-                      <ArrowUpRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                    </span>
-                  </button>
+                  {featured ? (
+                    <button
+                      type="button"
+                      onClick={() => openProduct(featured.slug)}
+                      className={`inline-flex h-10 items-center justify-between gap-3 border border-[var(--color-border-hover)] bg-[#FFFFFF] px-4 text-left text-xs font-medium text-[#1A2C5E] transition-colors duration-150 hover:border-[#1A2C5E] hover:bg-[#1A2C5E] hover:text-[#FFFFFF] ${
+                        isWide ? '' : 'w-full'
+                      }`}
+                    >
+                      <span className="truncate">{featured.name}</span>
+                      <span className="font-mono-meta inline-flex shrink-0 items-center gap-1 whitespace-nowrap">
+                        <span>{formatIdr(featured.retailPriceIdr)}</span>
+                        <ArrowUpRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                      </span>
+                    </button>
+                  ) : null}
                 </figcaption>
               </figure>
             );

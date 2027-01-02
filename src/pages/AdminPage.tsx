@@ -7,19 +7,24 @@ import {
   RefreshCw,
   Search,
   ShieldCheck,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { StorefrontEditorTab } from '../components/admin/StorefrontEditorTab';
 import { SeoHead } from '../components/editorial/SeoHead';
-import { PRODUCTS } from '../data/products';
 import { buildOrdersCsv, type AdminOrder } from '../lib/csvExport';
 import { formatIdr } from '../lib/currency';
+import { useStorefront } from '../state/storefront';
 import { idr, type SizeCode } from '../types/catalog';
 
 type OrderFilter = 'all' | 'paid' | 'pending' | 'needs-pickup' | 'picked-up';
+type AdminTab = 'orders' | 'editor';
 
 const SIZE_COLUMNS: readonly SizeCode[] = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
 
 export function AdminPage() {
+  const { allProducts } = useStorefront();
+  const [activeTab, setActiveTab] = useState<AdminTab>('orders');
   const [sessionState, setSessionState] = useState<'loading' | 'locked' | 'authenticated'>(
     'loading',
   );
@@ -170,6 +175,11 @@ export function AdminPage() {
     }
   };
 
+  const handleSessionExpired = useCallback(() => {
+    setOrders([]);
+    setSessionState('locked');
+  }, []);
+
   const handleLogout = async () => {
     try {
       await fetch('/api/admin/logout', {
@@ -248,7 +258,7 @@ export function AdminPage() {
 
   const productionMatrix = useMemo(() => {
     const paidOrders = orders.filter((o) => o.paymentStatus === 'paid');
-    return PRODUCTS.map((product) => {
+    return allProducts.map((product) => {
       const counts: Record<SizeCode, number> = {
         XS: 0,
         S: 0,
@@ -273,7 +283,7 @@ export function AdminPage() {
       }
       return { product, counts, total };
     });
-  }, [orders]);
+  }, [orders, allProducts]);
 
   const filteredOrders = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -414,27 +424,31 @@ export function AdminPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  void fetchOrders();
-                }}
-                disabled={isLoadingOrders}
-                className="inline-flex h-9 items-center gap-2 border border-[var(--color-border-hover)] bg-[#FFFFFF] px-4 text-xs font-medium text-[#1A2C5E] transition-colors duration-150 hover:border-[#1A2C5E] hover:bg-[#F4F4F2]"
-              >
-                <RefreshCw className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                <span>{isLoadingOrders ? 'Syncing' : 'Refresh'}</span>
-              </button>
+              {activeTab === 'orders' ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void fetchOrders();
+                    }}
+                    disabled={isLoadingOrders}
+                    className="inline-flex h-9 items-center gap-2 border border-[var(--color-border-hover)] bg-[#FFFFFF] px-4 text-xs font-medium text-[#1A2C5E] transition-colors duration-150 hover:border-[#1A2C5E] hover:bg-[#F4F4F2]"
+                  >
+                    <RefreshCw className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                    <span>{isLoadingOrders ? 'Syncing' : 'Refresh'}</span>
+                  </button>
 
-              <button
-                type="button"
-                onClick={handleExportCsv}
-                disabled={orders.length === 0}
-                className="inline-flex h-9 items-center gap-2 border border-[#1A2C5E] bg-[#1A2C5E] px-4 text-xs font-medium text-[#FFFFFF] transition-colors duration-150 hover:bg-[#FBE773] hover:text-[#1A2C5E] disabled:opacity-50"
-              >
-                <Download className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                <span>Export CSV</span>
-              </button>
+                  <button
+                    type="button"
+                    onClick={handleExportCsv}
+                    disabled={orders.length === 0}
+                    className="inline-flex h-9 items-center gap-2 border border-[#1A2C5E] bg-[#1A2C5E] px-4 text-xs font-medium text-[#FFFFFF] transition-colors duration-150 hover:bg-[#FBE773] hover:text-[#1A2C5E] disabled:opacity-50"
+                  >
+                    <Download className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                    <span>Export CSV</span>
+                  </button>
+                </>
+              ) : null}
 
               <button
                 type="button"
@@ -448,6 +462,46 @@ export function AdminPage() {
               </button>
             </div>
           </header>
+
+          <div
+            className="mb-8 inline-flex border border-[#1A2C5E]"
+            role="tablist"
+            aria-label="Admin dashboard sections"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'orders'}
+              onClick={() => setActiveTab('orders')}
+              className={`inline-flex h-10 items-center gap-2 px-5 text-xs font-medium transition-colors duration-150 ${
+                activeTab === 'orders'
+                  ? 'bg-[#1A2C5E] text-[#FFFFFF]'
+                  : 'bg-[#FFFFFF] text-[#1A2C5E] hover:bg-[#F4F4F2]'
+              }`}
+            >
+              <Package className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+              <span>Orders &amp; Production</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'editor'}
+              onClick={() => setActiveTab('editor')}
+              className={`inline-flex h-10 items-center gap-2 border-l border-[#1A2C5E] px-5 text-xs font-medium transition-colors duration-150 ${
+                activeTab === 'editor'
+                  ? 'bg-[#1A2C5E] text-[#FFFFFF]'
+                  : 'bg-[#FFFFFF] text-[#1A2C5E] hover:bg-[#F4F4F2]'
+              }`}
+            >
+              <SlidersHorizontal className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+              <span>Storefront Editor</span>
+            </button>
+          </div>
+
+          {activeTab === 'editor' ? (
+            <StorefrontEditorTab onSessionExpired={handleSessionExpired} />
+          ) : (
+            <>
 
           {ordersError ? (
             <div
@@ -720,6 +774,8 @@ export function AdminPage() {
               </table>
             </div>
           </section>
+            </>
+          )}
         </section>
       )}
     </>

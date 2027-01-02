@@ -1,6 +1,6 @@
-import { isProductSlug, PRODUCT_BY_SLUG } from '../data/products';
+import { PRODUCT_BY_SLUG } from '../data/products';
 import type { CartLine, CheckoutCustomer, PendingOrderRecord } from '../types/cart';
-import { idr, type SizeCode } from '../types/catalog';
+import { idr, type Product, type SizeCode } from '../types/catalog';
 import { MAX_LINE_QTY } from './cartStorage';
 
 const PENDING_ORDER_KEY = 'wisperia-2027-pending-order-v1';
@@ -8,6 +8,19 @@ const PENDING_ORDER_TTL_MS = 24 * 60 * 60 * 1000;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
+
+function resolveProduct(
+  slug: string,
+  catalogMap?: Readonly<Record<string, Product>>,
+): Product | undefined {
+  if (catalogMap && Object.prototype.hasOwnProperty.call(catalogMap, slug)) {
+    return catalogMap[slug];
+  }
+  if (Object.prototype.hasOwnProperty.call(PRODUCT_BY_SLUG, slug)) {
+    return PRODUCT_BY_SLUG[slug as keyof typeof PRODUCT_BY_SLUG];
+  }
+  return undefined;
+}
 
 export function getSafeMidtransRedirectUrl(url: string | undefined): string | null {
   if (!url) {
@@ -49,7 +62,10 @@ function parseCustomer(raw: unknown): CheckoutCustomer | null {
   };
 }
 
-function parseItems(raw: unknown): CartLine[] {
+function parseItems(
+  raw: unknown,
+  catalogMap?: Readonly<Record<string, Product>>,
+): CartLine[] {
   if (!Array.isArray(raw)) {
     return [];
   }
@@ -61,13 +77,14 @@ function parseItems(raw: unknown): CartLine[] {
     const slug = entry.productSlug;
     const size = entry.size;
     const quantity = entry.quantity;
-    if (typeof slug !== 'string' || !isProductSlug(slug)) {
+    if (typeof slug !== 'string') {
       continue;
     }
-    if (
-      typeof size !== 'string' ||
-      !PRODUCT_BY_SLUG[slug].sizes.some((allowed) => allowed === size)
-    ) {
+    const product = resolveProduct(slug, catalogMap);
+    if (!product) {
+      continue;
+    }
+    if (typeof size !== 'string' || !product.sizes.some((allowed) => allowed === size)) {
       continue;
     }
     if (typeof quantity !== 'number' || !Number.isFinite(quantity)) {
@@ -82,7 +99,9 @@ function parseItems(raw: unknown): CartLine[] {
   return lines;
 }
 
-export function loadPendingOrder(): PendingOrderRecord | null {
+export function loadPendingOrder(
+  catalogMap?: Readonly<Record<string, Product>>,
+): PendingOrderRecord | null {
   try {
     const raw = window.localStorage.getItem(PENDING_ORDER_KEY);
     if (!raw) {
@@ -102,14 +121,14 @@ export function loadPendingOrder(): PendingOrderRecord | null {
       return null;
     }
     const customer = parseCustomer(parsed.customer);
-    const items = parseItems(parsed.items);
+    const items = parseItems(parsed.items, catalogMap);
     if (!customer || items.length === 0) {
       return null;
     }
-    const computedTotal = items.reduce(
-      (sum, line) => sum + PRODUCT_BY_SLUG[line.productSlug].retailPriceIdr * line.quantity,
-      0,
-    );
+    const computedTotal = items.reduce((sum, line) => {
+      const product = resolveProduct(line.productSlug, catalogMap);
+      return sum + (product ? product.retailPriceIdr * line.quantity : 0);
+    }, 0);
     const redirectUrl =
       typeof parsed.redirectUrl === 'string'
         ? (getSafeMidtransRedirectUrl(parsed.redirectUrl) ?? '')

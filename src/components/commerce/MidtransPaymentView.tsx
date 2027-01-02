@@ -10,12 +10,12 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useState } from 'react';
-import { PRODUCT_BY_SLUG } from '../../data/products';
 import { formatIdr } from '../../lib/currency';
 import { fetchMidtransOrderStatus } from '../../lib/midtrans';
 import { getSafeMidtransRedirectUrl } from '../../lib/pendingOrderStorage';
 import { useCart } from '../../state/cart';
 import { useOverlay } from '../../state/overlay';
+import { useStorefront } from '../../state/storefront';
 import type {
   CartLine,
   CheckoutCustomer,
@@ -116,6 +116,7 @@ export function MidtransPaymentView({
   items,
   redirectUrl,
 }: MidtransPaymentViewProps) {
+  const { getProductBySlug } = useStorefront();
   const {
     setMidtransChannel,
     setMidtransVaBank,
@@ -222,15 +223,16 @@ export function MidtransPaymentView({
           </p>
           <ul className="divide-y divide-[var(--color-border)] text-xs">
             {items.map((line) => {
-              const product = PRODUCT_BY_SLUG[line.productSlug];
-              const lineTotal = idr(product.retailPriceIdr * line.quantity);
+              const product = getProductBySlug(line.productSlug);
+              const label = product ? product.name : line.productSlug;
+              const lineTotal = idr((product ? product.retailPriceIdr : 0) * line.quantity);
               return (
                 <li
                   key={`${line.productSlug}-${line.size}`}
                   className="flex items-center justify-between gap-2 py-2"
                 >
                   <span className="truncate font-medium text-[#1A2C5E]">
-                    {product.name} · {line.size} × {line.quantity}
+                    {label} · {line.size} × {line.quantity}
                   </span>
                   <span className="font-mono-meta shrink-0 font-medium text-[#1A2C5E]">
                     {formatIdr(lineTotal)}

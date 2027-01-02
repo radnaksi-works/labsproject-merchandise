@@ -4,6 +4,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { BRAND } from '../../data/brand';
 import { useCart } from '../../state/cart';
 import { useOverlay } from '../../state/overlay';
+import { useStorefront } from '../../state/storefront';
 
 const NAV_ITEMS = [
   { to: '/katalog', label: 'Products' },
@@ -14,6 +15,7 @@ const NAV_ITEMS = [
 ] as const;
 
 export function SiteHeader() {
+  const { config } = useStorefront();
   const { state, totalCount } = useCart();
   const { openCart, openMobileNav } = useOverlay();
   const [isScrolled, setIsScrolled] = useState(false);
@@ -49,7 +51,7 @@ export function SiteHeader() {
             {BRAND.wordmark}
           </span>
           <span className="font-mono-meta hidden text-xs text-[var(--color-ink-muted)] sm:inline">
-            {BRAND.editionLabel}
+            {config.editionLabel}
           </span>
         </Link>
 

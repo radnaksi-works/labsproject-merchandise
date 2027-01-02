@@ -9,10 +9,10 @@ import {
   type ReactNode,
 } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { isProductSlug } from '../data/products';
 import type { ProductSlug } from '../types/catalog';
 import type { ActiveOverlay } from '../types/overlay';
 import { useCart } from './cart';
+import { useStorefront } from './storefront';
 
 interface OverlayContextValue {
   readonly overlay: ActiveOverlay;
@@ -26,6 +26,7 @@ const OverlayContext = createContext<OverlayContextValue | null>(null);
 
 export function OverlayProvider({ children }: { readonly children: ReactNode }) {
   const { pathname } = useLocation();
+  const { isProductSlug } = useStorefront();
   const { returnToBag } = useCart();
   const [searchParams, setSearchParams] = useSearchParams();
   const [overlay, setOverlay] = useState<ActiveOverlay>(() => {
@@ -53,7 +54,7 @@ export function OverlayProvider({ children }: { readonly children: ReactNode }) 
       return;
     }
     setOverlay((prev) => (prev.kind === 'product' ? { kind: 'none' } : prev));
-  }, [searchParams, returnToBag]);
+  }, [searchParams, returnToBag, isProductSlug]);
 
   useEffect(() => {
     setOverlay((prev) =>

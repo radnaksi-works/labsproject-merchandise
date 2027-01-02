@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom';
 import { SeoHead } from '../components/editorial/SeoHead';
 import { TikTokIcon } from '../components/editorial/TikTokIcon';
 import { BRAND } from '../data/brand';
-import { CARE_GUIDES, FAQ_ITEMS, ORDER_STEPS } from '../data/info';
+import { CARE_GUIDES, ORDER_STEPS } from '../data/info';
+import { useStorefront } from '../state/storefront';
 
 const SECTION_LINKS = [
   { href: '#how-to-order', label: 'How to order' },
@@ -14,7 +15,8 @@ const SECTION_LINKS = [
 ] as const;
 
 export function InfoPage() {
-  const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0]?.id ?? null);
+  const { config } = useStorefront();
+  const [openFaqId, setOpenFaqId] = useState<string | null>(config.faqs[0]?.id ?? null);
 
   return (
     <>
@@ -68,10 +70,10 @@ export function InfoPage() {
 
           <div className="mb-6 border border-[#1A2C5E] bg-[#FBE773] p-5 text-[#1A2C5E]">
             <p className="font-mono-meta text-xs font-semibold">
-              Midtrans checkout · No WhatsApp redirects
+              {config.infoNotice.title}
             </p>
             <p className="mt-1 max-w-3xl text-sm leading-relaxed">
-              This storefront runs the PO 1 buyer checkout form and Midtrans Snap payment flow with QRIS, Bank Virtual Account, and E-Wallet, with no WhatsApp redirects. Follow {BRAND.instagramHandle} for official PO 1 opening dates.
+              {config.infoNotice.body}
             </p>
           </div>
 
@@ -158,7 +160,7 @@ export function InfoPage() {
           </div>
 
           <div className="divide-y divide-[var(--color-border)] border border-[var(--color-border)]">
-            {FAQ_ITEMS.map((item) => {
+            {config.faqs.map((item) => {
               const isOpen = openFaqId === item.id;
               return (
                 <div key={item.id} className="bg-[#FFFFFF]">

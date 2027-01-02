@@ -1,22 +1,23 @@
 import { ArrowUpRight, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PRODUCT_BY_SLUG } from '../../data/products';
 import { SIZE_CHARTS } from '../../data/sizeCharts';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { formatIdr } from '../../lib/currency';
 import { useCart } from '../../state/cart';
 import { useOverlay } from '../../state/overlay';
+import { useStorefront } from '../../state/storefront';
 import type { SizeCode } from '../../types/catalog';
 import { SizeChartTable } from './SizeChartTable';
 
 export function ProductDetailModal() {
+  const { config, getProductBySlug } = useStorefront();
   const { overlay, closeOverlay, openCart } = useOverlay();
   const { addItem } = useCart();
   const dialogRef = useRef<HTMLDivElement>(null);
 
   const product =
-    overlay.kind === 'product' ? PRODUCT_BY_SLUG[overlay.productSlug] : null;
+    overlay.kind === 'product' ? (getProductBySlug(overlay.productSlug) ?? null) : null;
 
   const [selectedSize, setSelectedSize] = useState<SizeCode>('M');
   const [imageIndex, setImageIndex] = useState(0);
@@ -30,7 +31,12 @@ export function ProductDetailModal() {
     }
     setImageIndex(0);
     setShowChart(false);
-    setSelectedSize(product.sizes.includes('M') ? 'M' : product.sizes[0]);
+    const soldOutSet = new Set(product.soldOutSizes ?? []);
+    const firstAvailable =
+      product.sizes.find((s) => !soldOutSet.has(s) && s === 'M') ??
+      product.sizes.find((s) => !soldOutSet.has(s)) ??
+      product.sizes[0];
+    setSelectedSize(firstAvailable);
   }, [product]);
 
   if (!product) {
@@ -39,8 +45,16 @@ export function ProductDetailModal() {
 
   const activeImage = product.images[imageIndex] ?? product.images[0];
   const sizeChart = SIZE_CHARTS[product.silhouette];
+  const soldOutSet = new Set(product.soldOutSizes ?? []);
+  const isProductSoldOut =
+    Boolean(product.soldOut) || product.sizes.every((s) => soldOutSet.has(s));
+  const selectedSizeUnavailable =
+    !config.poOpen || isProductSoldOut || soldOutSet.has(selectedSize);
 
   const handleAddToCart = () => {
+    if (selectedSizeUnavailable) {
+      return;
+    }
     addItem(product.slug, selectedSize);
     openCart();
   };
@@ -83,7 +97,7 @@ export function ProductDetailModal() {
                   const isActive = idx === imageIndex;
                   return (
                     <button
-                      key={img.view}
+                      key={`${img.view}-${idx}`}
                       type="button"
                       aria-pressed={isActive}
                       onClick={() => setImageIndex(idx)}
@@ -153,22 +167,26 @@ export function ProductDetailModal() {
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-[#1A2C5E]">Select size</span>
                 <span className="font-mono-meta text-xs text-[var(--color-ink-muted)]">
-                  Selected: {selectedSize}
+                  {isProductSoldOut ? 'Sold out' : `Selected: ${selectedSize}`}
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {product.sizes.map((size) => {
-                  const active = size === selectedSize;
+                  const isSizeSoldOut = isProductSoldOut || soldOutSet.has(size);
+                  const active = size === selectedSize && !isSizeSoldOut;
                   return (
                     <button
                       key={size}
                       type="button"
+                      disabled={isSizeSoldOut}
                       aria-pressed={active}
                       onClick={() => setSelectedSize(size)}
                       className={`font-mono-meta h-10 min-w-11 border px-3 text-xs font-medium transition-colors duration-150 ${
-                        active
-                          ? 'border-[#1A2C5E] bg-[#1A2C5E] text-[#FFFFFF]'
-                          : 'border-[var(--color-border-hover)] bg-[#FFFFFF] text-[#1A2C5E] hover:border-[#1A2C5E]'
+                        isSizeSoldOut
+                          ? 'cursor-not-allowed border-[var(--color-border)] bg-[#F4F4F2] text-[var(--color-ink-muted)] line-through opacity-60'
+                          : active
+                            ? 'border-[#1A2C5E] bg-[#1A2C5E] text-[#FFFFFF]'
+                            : 'border-[var(--color-border-hover)] bg-[#FFFFFF] text-[#1A2C5E] hover:border-[#1A2C5E]'
                       }`}
                     >
                       {size}
@@ -180,10 +198,20 @@ export function ProductDetailModal() {
 
             <button
               type="button"
+              disabled={selectedSizeUnavailable}
               onClick={handleAddToCart}
-              className="h-12 w-full border border-[#1A2C5E] bg-[#1A2C5E] text-sm font-medium text-[#FFFFFF] transition-colors duration-150 hover:bg-[#FBE773] hover:text-[#1A2C5E]"
+              className="h-12 w-full border border-[#1A2C5E] bg-[#1A2C5E] text-sm font-medium text-[#FFFFFF] transition-colors duration-150 hover:bg-[#FBE773] hover:text-[#1A2C5E] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Add to bag · <span className="font-mono-meta">{formatIdr(product.retailPriceIdr)}</span>
+              {isProductSoldOut ? (
+                'Sold out'
+              ) : !config.poOpen ? (
+                'Pre-order closed'
+              ) : (
+                <>
+                  Add to bag ·{' '}
+                  <span className="font-mono-meta">{formatIdr(product.retailPriceIdr)}</span>
+                </>
+              )}
             </button>
 
             <div className="border-t border-[var(--color-border)] pt-4">

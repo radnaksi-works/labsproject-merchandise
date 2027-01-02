@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BRAND } from '../../data/brand';
+import { useStorefront } from '../../state/storefront';
 
 const SESSION_KEY = 'wisperia_preloader_seen';
 const HOLD_MS = 1200;
 const FADE_MS = 500;
-const WIZZY_PRELOADER_ASSET: string | null = null;
 
 type PreloaderPhase = 'visible' | 'fading' | 'hidden';
 
@@ -34,7 +34,9 @@ function markSeen() {
 }
 
 export function WisperiaPreloader() {
+  const { config } = useStorefront();
   const [phase, setPhase] = useState<PreloaderPhase>(getInitialPhase);
+  const preloaderAsset = config.preloaderAssetUrl.trim() || null;
 
   const startFadeOut = useCallback(() => {
     markSeen();
@@ -90,10 +92,10 @@ export function WisperiaPreloader() {
       }`}
     >
       <div className="flex w-full max-w-xs flex-col items-center gap-6">
-        {WIZZY_PRELOADER_ASSET ? (
+        {preloaderAsset ? (
           <img
-            src={WIZZY_PRELOADER_ASSET}
-            alt="Wizzy animated mascot"
+            src={preloaderAsset}
+            alt="WISPERIA animated mark"
             width={180}
             height={180}
             className="h-44 w-44 object-contain"

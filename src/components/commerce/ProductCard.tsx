@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { formatIdr } from '../../lib/currency';
 import { useCart } from '../../state/cart';
 import { useOverlay } from '../../state/overlay';
+import { useStorefront } from '../../state/storefront';
 import type { Product, SizeCode } from '../../types/catalog';
 
 interface ProductCardProps {
@@ -11,6 +12,7 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, featured = false }: ProductCardProps) {
+  const { config } = useStorefront();
   const { addItem } = useCart();
   const { openProduct, openCart } = useOverlay();
   const [addedSize, setAddedSize] = useState<SizeCode | null>(null);
@@ -24,8 +26,15 @@ export function ProductCard({ product, featured = false }: ProductCardProps) {
   }, [addedSize]);
 
   const primaryImage = product.images[0];
+  const soldOutSet = new Set(product.soldOutSizes ?? []);
+  const isProductSoldOut =
+    Boolean(product.soldOut) || product.sizes.every((s) => soldOutSet.has(s));
+  const orderingBlocked = !config.poOpen || isProductSoldOut;
 
   const handleQuickAdd = (size: SizeCode) => {
+    if (orderingBlocked || soldOutSet.has(size)) {
+      return;
+    }
     addItem(product.slug, size);
     setAddedSize(size);
   };
@@ -36,9 +45,14 @@ export function ProductCard({ product, featured = false }: ProductCardProps) {
         <button
           type="button"
           onClick={() => openProduct(product.slug)}
-          className="group flex items-center justify-center border-b border-[var(--color-border)] bg-[#F4F4F2] p-8 transition-colors duration-150 hover:bg-[var(--color-mat-hover)] md:col-span-6 md:border-b-0 md:border-r"
+          className="group relative flex items-center justify-center border-b border-[var(--color-border)] bg-[#F4F4F2] p-8 transition-colors duration-150 hover:bg-[var(--color-mat-hover)] md:col-span-6 md:border-b-0 md:border-r"
           aria-label={`Inspect ${product.name}`}
         >
+          {isProductSoldOut ? (
+            <span className="font-mono-meta absolute left-4 top-4 z-10 border border-[#1A2C5E] bg-[#1A2C5E] px-2.5 py-1 text-xs font-medium text-[#FFFFFF]">
+              Sold out
+            </span>
+          ) : null}
           <img
             src={primaryImage.src}
             alt={primaryImage.alt}
@@ -79,7 +93,11 @@ export function ProductCard({ product, featured = false }: ProductCardProps) {
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono-meta text-xs text-[var(--color-ink-muted)]">
-                Quick-add size
+                {isProductSoldOut
+                  ? 'Currently sold out'
+                  : !config.poOpen
+                    ? 'PO currently closed'
+                    : 'Quick-add size'}
               </span>
               {addedSize ? (
                 <button
@@ -94,17 +112,25 @@ export function ProductCard({ product, featured = false }: ProductCardProps) {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {product.sizes.map((size) => (
-                <button
-                  key={size}
-                  type="button"
-                  onClick={() => handleQuickAdd(size)}
-                  className="font-mono-meta h-9 min-w-10 border border-[var(--color-border-hover)] bg-[#FFFFFF] px-3 text-xs font-medium text-[#1A2C5E] transition-colors duration-150 hover:border-[#1A2C5E] hover:bg-[#1A2C5E] hover:text-[#FFFFFF]"
-                  aria-label={`Quick add ${product.name} size ${size}`}
-                >
-                  {size}
-                </button>
-              ))}
+              {product.sizes.map((size) => {
+                const sizeUnavailable = orderingBlocked || soldOutSet.has(size);
+                return (
+                  <button
+                    key={size}
+                    type="button"
+                    disabled={sizeUnavailable}
+                    onClick={() => handleQuickAdd(size)}
+                    className={`font-mono-meta h-9 min-w-10 border px-3 text-xs font-medium transition-colors duration-150 ${
+                      sizeUnavailable
+                        ? 'cursor-not-allowed border-[var(--color-border)] bg-[#F4F4F2] text-[var(--color-ink-muted)] line-through opacity-60'
+                        : 'border-[var(--color-border-hover)] bg-[#FFFFFF] text-[#1A2C5E] hover:border-[#1A2C5E] hover:bg-[#1A2C5E] hover:text-[#FFFFFF]'
+                    }`}
+                    aria-label={`Quick add ${product.name} size ${size}`}
+                  >
+                    {size}
+                  </button>
+                );
+              })}
             </div>
 
             <button
@@ -129,7 +155,11 @@ export function ProductCard({ product, featured = false }: ProductCardProps) {
         className="group relative aspect-[4/3] w-full shrink-0 overflow-hidden border-b border-[var(--color-border)] bg-[#F4F4F2] transition-colors duration-150 hover:bg-[var(--color-mat-hover)]"
         aria-label={`Inspect ${product.name}`}
       >
-        {primaryImage.view === 'back' ? (
+        {isProductSoldOut ? (
+          <span className="font-mono-meta absolute left-3 top-3 z-10 border border-[#1A2C5E] bg-[#1A2C5E] px-2 py-1 text-xs font-medium text-[#FFFFFF]">
+            Sold out
+          </span>
+        ) : primaryImage.view === 'back' ? (
           <span className="font-mono-meta absolute left-3 top-3 z-10 border border-[var(--color-border)] bg-[#FFFFFF] px-2 py-1 text-xs text-[var(--color-ink-muted)]">
             Back view
           </span>
@@ -171,7 +201,11 @@ export function ProductCard({ product, featured = false }: ProductCardProps) {
         <div className="space-y-2 border-t border-[var(--color-border)] pt-4">
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono-meta text-xs text-[var(--color-ink-muted)]">
-              Quick add
+              {isProductSoldOut
+                ? 'Sold out'
+                : !config.poOpen
+                  ? 'PO closed'
+                  : 'Quick add'}
             </span>
             {addedSize ? (
               <button
@@ -186,17 +220,25 @@ export function ProductCard({ product, featured = false }: ProductCardProps) {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {product.sizes.map((size) => (
-              <button
-                key={size}
-                type="button"
-                onClick={() => handleQuickAdd(size)}
-                className="font-mono-meta h-8 min-w-9 border border-[var(--color-border-hover)] bg-[#FFFFFF] px-2 text-xs font-medium text-[#1A2C5E] transition-colors duration-150 hover:border-[#1A2C5E] hover:bg-[#1A2C5E] hover:text-[#FFFFFF]"
-                aria-label={`Quick add ${product.name} size ${size}`}
-              >
-                {size}
-              </button>
-            ))}
+            {product.sizes.map((size) => {
+              const sizeUnavailable = orderingBlocked || soldOutSet.has(size);
+              return (
+                <button
+                  key={size}
+                  type="button"
+                  disabled={sizeUnavailable}
+                  onClick={() => handleQuickAdd(size)}
+                  className={`font-mono-meta h-8 min-w-9 border px-2 text-xs font-medium transition-colors duration-150 ${
+                    sizeUnavailable
+                      ? 'cursor-not-allowed border-[var(--color-border)] bg-[#F4F4F2] text-[var(--color-ink-muted)] line-through opacity-60'
+                      : 'border-[var(--color-border-hover)] bg-[#FFFFFF] text-[#1A2C5E] hover:border-[#1A2C5E] hover:bg-[#1A2C5E] hover:text-[#FFFFFF]'
+                  }`}
+                  aria-label={`Quick add ${product.name} size ${size}`}
+                >
+                  {size}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>

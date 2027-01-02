@@ -7,6 +7,14 @@ export const CATEGORY_OPTIONS: readonly ('All' | GarmentCategory)[] = [
   'T-Shirt',
 ];
 
+export function getCategoryOptions(
+  products: readonly Product[],
+): readonly ('All' | GarmentCategory)[] {
+  const present = new Set<GarmentCategory>(products.map((p) => p.category));
+  const ordered: GarmentCategory[] = ['Hoodie', 'Baby Tee', 'T-Shirt', 'Knitwear'];
+  return ['All', ...ordered.filter((cat) => present.has(cat))];
+}
+
 export const SIZE_OPTIONS: readonly ('All' | SizeCode)[] = [
   'All',
   'XS',

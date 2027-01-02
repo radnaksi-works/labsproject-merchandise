@@ -1,17 +1,18 @@
 import { ArrowUpRight, Clock, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { PRODUCT_BY_SLUG } from '../../data/products';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { formatIdr } from '../../lib/currency';
 import { useCart } from '../../state/cart';
 import { useOverlay } from '../../state/overlay';
+import { useStorefront } from '../../state/storefront';
 import { idr } from '../../types/catalog';
 import { CheckoutFormView } from './CheckoutFormView';
 import { MidtransPaymentView } from './MidtransPaymentView';
 import { OrderConfirmedView } from './OrderConfirmedView';
 
 export function CartDrawer() {
+  const { config, getProductBySlug } = useStorefront();
   const { overlay, closeOverlay } = useOverlay();
   const {
     state,
@@ -161,7 +162,10 @@ export function CartDrawer() {
 
             <ul className="flex-1 divide-y divide-[var(--color-border)] overflow-y-auto px-5">
               {state.lines.map((line) => {
-                const product = PRODUCT_BY_SLUG[line.productSlug];
+                const product = getProductBySlug(line.productSlug);
+                if (!product) {
+                  return null;
+                }
                 const thumb = product.images[0];
                 const lineTotal = idr(product.retailPriceIdr * line.quantity);
                 return (
@@ -243,14 +247,17 @@ export function CartDrawer() {
                 </span>
               </div>
               <p className="text-xs text-[var(--color-ink-muted)]">
-                Midtrans checkout with QRIS, Bank VA, and E-Wallet. Self-pickup or self-booked courier.
+                {config.poOpen
+                  ? 'Midtrans checkout with QRIS, Bank VA, and E-Wallet. Self-pickup or self-booked courier.'
+                  : config.poClosedMessage}
               </p>
               <button
                 type="button"
+                disabled={!config.poOpen}
                 onClick={() => openCustomerForm()}
-                className="inline-flex h-12 w-full items-center justify-center gap-2 border border-[#1A2C5E] bg-[#1A2C5E] text-sm font-medium text-[#FFFFFF] transition-colors duration-150 hover:bg-[#FBE773] hover:text-[#1A2C5E]"
+                className="inline-flex h-12 w-full items-center justify-center gap-2 border border-[#1A2C5E] bg-[#1A2C5E] text-sm font-medium text-[#FFFFFF] transition-colors duration-150 hover:bg-[#FBE773] hover:text-[#1A2C5E] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <span>Proceed to checkout</span>
+                <span>{config.poOpen ? 'Proceed to checkout' : 'Pre-order closed'}</span>
                 <ArrowUpRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
               </button>
             </div>

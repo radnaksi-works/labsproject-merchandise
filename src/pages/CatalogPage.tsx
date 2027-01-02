@@ -3,21 +3,30 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ProductCard } from '../components/commerce/ProductCard';
 import { SeoHead } from '../components/editorial/SeoHead';
-import { PRODUCTS } from '../data/products';
 import {
-  CATEGORY_OPTIONS,
   filterProducts,
+  getCategoryOptions,
   SIZE_OPTIONS,
   type CatalogFilter,
 } from '../lib/filters';
+import { useStorefront } from '../state/storefront';
 
 export function CatalogPage() {
+  const { config, visibleProducts } = useStorefront();
   const [filter, setFilter] = useState<CatalogFilter>({
     category: 'All',
     size: 'All',
   });
 
-  const visibleProducts = useMemo(() => filterProducts(PRODUCTS, filter), [filter]);
+  const categoryOptions = useMemo(
+    () => getCategoryOptions(visibleProducts),
+    [visibleProducts],
+  );
+
+  const filteredProducts = useMemo(
+    () => filterProducts(visibleProducts, filter),
+    [visibleProducts, filter],
+  );
 
   const resetFilters = () => setFilter({ category: 'All', size: 'All' });
 
@@ -25,8 +34,14 @@ export function CatalogPage() {
     <>
       <SeoHead
         title="Products · WISPERIA Merchandise"
-        description="Browse all five LABSPROJECT 2027 WISPERIA pieces. Filter by category and size, quick-add to bag, and inspect centimeter size charts."
+        description="Browse all LABSPROJECT 2027 WISPERIA pieces. Filter by category and size, quick-add to bag, and inspect centimeter size charts."
       />
+
+      {!config.poOpen ? (
+        <div className="border-b border-[#1A2C5E] bg-[#FBE773] px-4 py-3 text-center text-xs font-medium text-[#1A2C5E] sm:px-8">
+          {config.poClosedMessage}
+        </div>
+      ) : null}
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
         <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--color-border)] pb-6">
@@ -47,7 +62,7 @@ export function CatalogPage() {
               <ArrowUpRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             </Link>
             <p className="font-mono-meta text-xs text-[var(--color-ink-muted)]">
-              Showing {visibleProducts.length} of {PRODUCTS.length} garments
+              Showing {filteredProducts.length} of {visibleProducts.length} garments
             </p>
           </div>
         </header>
@@ -57,7 +72,7 @@ export function CatalogPage() {
             <span className="font-mono-meta mr-2 text-xs font-medium text-[var(--color-ink-muted)]">
               Category
             </span>
-            {CATEGORY_OPTIONS.map((category) => {
+            {categoryOptions.map((category) => {
               const active = filter.category === category;
               return (
                 <button
@@ -112,7 +127,7 @@ export function CatalogPage() {
           </div>
         </div>
 
-        {visibleProducts.length === 0 ? (
+        {filteredProducts.length === 0 ? (
           <div className="border border-[var(--color-border)] bg-[#F4F4F2] p-12 text-center">
             <p className="text-lg font-medium text-[#1A2C5E]">
               No garments match those filters
@@ -122,12 +137,12 @@ export function CatalogPage() {
               onClick={resetFilters}
               className="mt-6 h-11 border border-[#1A2C5E] bg-[#1A2C5E] px-6 text-sm font-medium text-[#FFFFFF] transition-colors duration-150 hover:bg-[#FBE773] hover:text-[#1A2C5E]"
             >
-              Show all 5 items
+              Show all {visibleProducts.length} items
             </button>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleProducts.map((product) => (
+            {filteredProducts.map((product) => (
               <ProductCard key={product.slug} product={product} />
             ))}
           </div>

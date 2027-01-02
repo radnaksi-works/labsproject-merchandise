@@ -6,55 +6,16 @@ import {
   isPlainObject,
 } from '../_lib/adminAuth.js';
 import { createOrder, type StoredOrderItem } from '../_lib/ordersStore.js';
+import { getStorefrontConfig } from '../_lib/storefrontStore.js';
 
 interface CatalogSpec {
   readonly name: string;
   readonly priceIdr: number;
   readonly sizes: ReadonlySet<string>;
+  readonly soldOutSizes: ReadonlySet<string>;
+  readonly soldOut: boolean;
+  readonly hidden: boolean;
 }
-
-const CATALOG_ITEMS: ReadonlyMap<string, CatalogSpec> = new Map([
-  [
-    'wisperia-boxy-hoodie',
-    {
-      name: 'Wisperia Boxy Hoodie',
-      priceIdr: 280000,
-      sizes: new Set(['S', 'M', 'L', 'XL', '2XL']),
-    },
-  ],
-  [
-    'wisperia-swirl-baby-tee',
-    {
-      name: 'Wisperia Swirl Baby Tee',
-      priceIdr: 130000,
-      sizes: new Set(['S', 'M', 'L', 'XL']),
-    },
-  ],
-  [
-    'wisperia-spiral-tee',
-    {
-      name: 'Wisperia Spiral Tee',
-      priceIdr: 145000,
-      sizes: new Set(['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL']),
-    },
-  ],
-  [
-    'wisperia-ribbon-tee',
-    {
-      name: 'Wisperia Ribbon Tee',
-      priceIdr: 145000,
-      sizes: new Set(['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL']),
-    },
-  ],
-  [
-    'wisperia-bunny-ringer-baby-tee',
-    {
-      name: 'Wisperia Bunny Ringer Baby Tee',
-      priceIdr: 130000,
-      sizes: new Set(['S', 'M', 'L', 'XL']),
-    },
-  ],
-]);
 
 const MAX_RAW_LINES = 25;
 const MAX_QTY_PER_SKU = 20;
@@ -136,6 +97,26 @@ export async function POST(request: Request): Promise<Response> {
       return Response.json({ error: 'Invalid checkout payload.' }, { status: 400 });
     }
 
+    const storefront = await getStorefrontConfig();
+    if (!storefront.poOpen) {
+      return Response.json(
+        { error: storefront.poClosedMessage || 'Pre-order is currently closed.' },
+        { status: 403 },
+      );
+    }
+
+    const catalogMap = new Map<string, CatalogSpec>();
+    for (const product of storefront.products) {
+      catalogMap.set(product.slug, {
+        name: product.name,
+        priceIdr: product.retailPriceIdr,
+        sizes: new Set(product.sizes),
+        soldOutSizes: new Set(product.soldOutSizes),
+        soldOut: product.soldOut,
+        hidden: product.hidden,
+      });
+    }
+
     const rawItems = rawBody.items;
     if (!Array.isArray(rawItems) || rawItems.length === 0) {
       return Response.json({ error: 'Cart is empty.' }, { status: 400 });
@@ -152,9 +133,12 @@ export async function POST(request: Request): Promise<Response> {
       );
     }
 
-    const rawName = typeof rawBody.customer.fullName === 'string' ? rawBody.customer.fullName.trim() : '';
-    const rawEmail = typeof rawBody.customer.email === 'string' ? rawBody.customer.email.trim() : '';
-    const rawPhone = typeof rawBody.customer.phone === 'string' ? rawBody.customer.phone.trim() : '';
+    const rawName =
+      typeof rawBody.customer.fullName === 'string' ? rawBody.customer.fullName.trim() : '';
+    const rawEmail =
+      typeof rawBody.customer.email === 'string' ? rawBody.customer.email.trim() : '';
+    const rawPhone =
+      typeof rawBody.customer.phone === 'string' ? rawBody.customer.phone.trim() : '';
     const instagram = asTrimmedString(rawBody.customer.instagram, 40);
     const rawFulfillment = rawBody.customer.fulfillment;
     if (
@@ -204,9 +188,15 @@ export async function POST(request: Request): Promise<Response> {
           ? line.quantity
           : 0;
 
-      const spec = CATALOG_ITEMS.get(slug);
-      if (!spec || !spec.sizes.has(size) || qty < 1 || qty > MAX_QTY_PER_SKU) {
+      const spec = catalogMap.get(slug);
+      if (!spec || spec.hidden || !spec.sizes.has(size) || qty < 1 || qty > MAX_QTY_PER_SKU) {
         return Response.json({ error: 'Invalid cart item payload.' }, { status: 400 });
+      }
+      if (spec.soldOut || spec.soldOutSizes.has(size)) {
+        return Response.json(
+          { error: `${spec.name} (${size}) is currently sold out.` },
+          { status: 409 },
+        );
       }
 
       const key = `${slug}:${size}`;

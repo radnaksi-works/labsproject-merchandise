@@ -1,7 +1,11 @@
-import { BRAND } from '../../data/brand';
+import { useStorefront } from '../../state/storefront';
 
 export function MarqueeStrip() {
-  const repeated = BRAND.marqueeText.repeat(5);
+  const { config } = useStorefront();
+  const baseText = config.marqueeText.endsWith(' ')
+    ? config.marqueeText
+    : `${config.marqueeText} `;
+  const repeated = baseText.repeat(5);
   return (
     <div
       className="overflow-hidden border-y border-[#1A2C5E] bg-[#FBE773] py-3 text-[#1A2C5E]"

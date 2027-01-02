@@ -7,19 +7,13 @@ export const idr = (value: number): IdrAmount => {
   return Math.round(value) as IdrAmount;
 };
 
-export type GarmentCategory = 'Hoodie' | 'Baby Tee' | 'T-Shirt';
-type GarmentSilhouette = 'boxy-hoodie' | 'baby-tee' | 'regular-tee';
+export type GarmentCategory = 'Hoodie' | 'Baby Tee' | 'T-Shirt' | 'Knitwear';
+export type GarmentSilhouette = 'boxy-hoodie' | 'baby-tee' | 'regular-tee';
 export type SizeCode = 'XS' | 'S' | 'M' | 'L' | 'XL' | '2XL' | '3XL';
-type GarmentView = 'front' | 'back';
+export type GarmentView = 'front' | 'back';
+export type ProductSlug = string;
 
-export type ProductSlug =
-  | 'wisperia-boxy-hoodie'
-  | 'wisperia-swirl-baby-tee'
-  | 'wisperia-spiral-tee'
-  | 'wisperia-ribbon-tee'
-  | 'wisperia-bunny-ringer-baby-tee';
-
-interface ProductImage {
+export interface ProductImage {
   readonly view: GarmentView;
   readonly src: string;
   readonly alt: string;
@@ -51,7 +45,7 @@ export type SizeChart =
     };
 
 export interface Product {
-  readonly index: '01' | '02' | '03' | '04' | '05';
+  readonly index: string;
   readonly slug: ProductSlug;
   readonly name: string;
   readonly category: GarmentCategory;
@@ -62,6 +56,9 @@ export interface Product {
   readonly craftMethod: string;
   readonly artworkNote: string;
   readonly sizes: readonly [SizeCode, ...SizeCode[]];
+  readonly soldOutSizes?: readonly SizeCode[];
+  readonly soldOut?: boolean;
+  readonly hidden?: boolean;
   readonly retailPriceIdr: IdrAmount;
   readonly images: readonly [ProductImage, ...ProductImage[]];
 }

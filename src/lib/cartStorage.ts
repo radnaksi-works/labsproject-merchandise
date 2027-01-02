@@ -1,6 +1,6 @@
-import { isProductSlug, PRODUCT_BY_SLUG } from '../data/products';
+import { PRODUCT_BY_SLUG } from '../data/products';
 import type { CartLine } from '../types/cart';
-import type { SizeCode } from '../types/catalog';
+import type { Product, SizeCode } from '../types/catalog';
 
 const CART_STORAGE_KEY = 'wisperia-2027-cart-v1';
 export const MAX_LINE_QTY = 20;
@@ -8,14 +8,22 @@ export const MAX_LINE_QTY = 20;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const isValidSizeForProduct = (slug: string, size: unknown): size is SizeCode => {
-  if (!isProductSlug(slug) || typeof size !== 'string') {
-    return false;
+function resolveProduct(
+  slug: string,
+  catalogMap?: Readonly<Record<string, Product>>,
+): Product | undefined {
+  if (catalogMap && Object.prototype.hasOwnProperty.call(catalogMap, slug)) {
+    return catalogMap[slug];
   }
-  return PRODUCT_BY_SLUG[slug].sizes.some((s) => s === size);
-};
+  if (Object.prototype.hasOwnProperty.call(PRODUCT_BY_SLUG, slug)) {
+    return PRODUCT_BY_SLUG[slug as keyof typeof PRODUCT_BY_SLUG];
+  }
+  return undefined;
+}
 
-export function loadCartLines(): CartLine[] {
+export function loadCartLines(
+  catalogMap?: Readonly<Record<string, Product>>,
+): CartLine[] {
   try {
     const raw = window.localStorage.getItem(CART_STORAGE_KEY);
     if (!raw) {
@@ -34,10 +42,14 @@ export function loadCartLines(): CartLine[] {
       const slug = entry.productSlug;
       const size = entry.size;
       const quantity = entry.quantity;
-      if (typeof slug !== 'string' || !isProductSlug(slug)) {
+      if (typeof slug !== 'string') {
         continue;
       }
-      if (!isValidSizeForProduct(slug, size)) {
+      const product = resolveProduct(slug, catalogMap);
+      if (!product) {
+        continue;
+      }
+      if (typeof size !== 'string' || !product.sizes.some((s) => s === size)) {
         continue;
       }
       if (typeof quantity !== 'number' || !Number.isFinite(quantity)) {
@@ -53,11 +65,11 @@ export function loadCartLines(): CartLine[] {
       if (existing) {
         merged.set(key, {
           productSlug: slug,
-          size,
+          size: size as SizeCode,
           quantity: Math.min(MAX_LINE_QTY, existing.quantity + clampedQty),
         });
       } else {
-        merged.set(key, { productSlug: slug, size, quantity: clampedQty });
+        merged.set(key, { productSlug: slug, size: size as SizeCode, quantity: clampedQty });
       }
     }
     return Array.from(merged.values());

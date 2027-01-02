@@ -36,6 +36,7 @@ export type CheckoutState =
       readonly channel: MidtransChannel;
       readonly vaBank: MidtransVaBank;
       readonly items: readonly CartLine[];
+      readonly redirectUrl?: string;
     }
   | {
       readonly step: 'confirmed';

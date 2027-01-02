@@ -5,6 +5,7 @@ export type MidtransInitResult =
       readonly mode: 'midtrans-live';
       readonly orderCode: string;
       readonly token: string;
+      readonly redirectUrl: string;
       readonly clientKey: string;
       readonly isProduction: boolean;
     }
@@ -58,6 +59,7 @@ export async function requestMidtransCheckout(
       readonly mode?: string;
       readonly orderCode?: string;
       readonly token?: string;
+      readonly redirectUrl?: string;
       readonly clientKey?: string;
       readonly isProduction?: boolean;
       readonly error?: string;
@@ -75,6 +77,7 @@ export async function requestMidtransCheckout(
         mode: 'midtrans-live',
         orderCode: data.orderCode,
         token: data.token,
+        redirectUrl: typeof data.redirectUrl === 'string' ? data.redirectUrl : '',
         clientKey: data.clientKey,
         isProduction: Boolean(data.isProduction),
       };

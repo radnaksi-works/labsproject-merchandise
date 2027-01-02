@@ -77,6 +77,7 @@ export function CartDrawer() {
             channel={state.checkout.channel}
             vaBank={state.checkout.vaBank}
             items={state.checkout.items}
+            redirectUrl={state.checkout.redirectUrl}
           />
         ) : state.checkout.step === 'confirmed' ? (
           <OrderConfirmedView

@@ -131,6 +131,7 @@ export function CheckoutFormView({ initialCustomer }: CheckoutFormViewProps) {
               'midtrans-live',
               submittedItems,
               submittedTotal,
+              result.redirectUrl,
             );
             openCart();
           },

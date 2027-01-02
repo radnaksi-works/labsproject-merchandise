@@ -41,6 +41,7 @@ type CartAction =
       readonly mode: MidtransMode;
       readonly items?: readonly CartLine[];
       readonly totalIdr?: IdrAmount;
+      readonly redirectUrl?: string;
     }
   | { readonly type: 'SET_MIDTRANS_CHANNEL'; readonly channel: MidtransChannel }
   | { readonly type: 'SET_MIDTRANS_VA_BANK'; readonly vaBank: MidtransVaBank }
@@ -167,8 +168,12 @@ function cartReducer(state: CartState, action: CartAction): CartState {
         return state;
       }
       const snapshotTotal = action.totalIdr ?? computeSubtotal(snapshotItems);
+      const nextLines =
+        action.mode === 'midtrans-live'
+          ? subtractPaidLines(state.lines, snapshotItems)
+          : state.lines;
       return {
-        ...state,
+        lines: nextLines,
         checkout: {
           step: 'midtrans-payment',
           orderCode: action.orderCode,
@@ -178,6 +183,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
           channel: 'qris',
           vaBank: 'mandiri',
           items: snapshotItems,
+          redirectUrl: action.redirectUrl,
         },
       };
     }
@@ -249,6 +255,7 @@ interface CartContextValue {
     mode: MidtransMode,
     items?: readonly CartLine[],
     totalIdr?: IdrAmount,
+    redirectUrl?: string,
   ) => void;
   readonly setMidtransChannel: (channel: MidtransChannel) => void;
   readonly setMidtransVaBank: (vaBank: MidtransVaBank) => void;
@@ -313,6 +320,7 @@ export function CartProvider({ children }: { readonly children: ReactNode }) {
       mode: MidtransMode,
       items?: readonly CartLine[],
       totalIdr?: IdrAmount,
+      redirectUrl?: string,
     ) =>
       dispatch({
         type: 'OPEN_MIDTRANS_PAYMENT',
@@ -321,6 +329,7 @@ export function CartProvider({ children }: { readonly children: ReactNode }) {
         mode,
         items,
         totalIdr,
+        redirectUrl,
       }),
     [],
   );

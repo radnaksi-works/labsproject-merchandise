@@ -266,6 +266,14 @@ export async function POST(request: Request): Promise<Response> {
     const isProduction = process.env.MIDTRANS_IS_PRODUCTION === 'true';
 
     if (!serverKey || !clientKey) {
+      if (process.env.VERCEL_ENV === 'production') {
+        console.error('Midtrans keys incomplete in production environment.');
+        return Response.json(
+          { error: 'Payment gateway is temporarily unavailable. Please try again shortly.' },
+          { status: 503 },
+        );
+      }
+
       await createOrder({
         orderCode,
         createdAt: new Date().toISOString(),

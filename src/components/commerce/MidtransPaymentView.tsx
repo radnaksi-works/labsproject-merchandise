@@ -30,6 +30,25 @@ interface MidtransPaymentViewProps {
   readonly channel: MidtransChannel;
   readonly vaBank: MidtransVaBank;
   readonly items: readonly CartLine[];
+  readonly redirectUrl?: string;
+}
+
+function getSafeMidtransRedirectUrl(url: string | undefined): string | null {
+  if (!url) {
+    return null;
+  }
+  try {
+    const parsed = new URL(url);
+    if (
+      parsed.protocol === 'https:' &&
+      (parsed.hostname === 'app.midtrans.com' || parsed.hostname === 'app.sandbox.midtrans.com')
+    ) {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 interface VaBankConfig {
@@ -110,6 +129,7 @@ export function MidtransPaymentView({
   channel,
   vaBank,
   items,
+  redirectUrl,
 }: MidtransPaymentViewProps) {
   const { setMidtransChannel, setMidtransVaBank, completeOrder, openCustomerForm, returnToBag } =
     useCart();
@@ -131,6 +151,7 @@ export function MidtransPaymentView({
   };
 
   if (mode === 'midtrans-live') {
+    const safeRedirectUrl = getSafeMidtransRedirectUrl(redirectUrl);
     const handleFinishPending = () => {
       returnToBag();
       closeOverlay();
@@ -203,6 +224,18 @@ export function MidtransPaymentView({
         </p>
 
         <div className="mt-auto space-y-2 pt-2">
+          {safeRedirectUrl ? (
+            <a
+              href={safeRedirectUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 border border-[#1A2C5E] bg-[#1A2C5E] text-sm font-medium text-[#FFFFFF] transition-colors duration-150 hover:bg-[#FBE773] hover:text-[#1A2C5E]"
+            >
+              <span>Open Midtrans payment page</span>
+              <ArrowUpRight className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            </a>
+          ) : null}
+
           <button
             type="button"
             onClick={() => {
@@ -228,7 +261,11 @@ export function MidtransPaymentView({
           <button
             type="button"
             onClick={handleFinishPending}
-            className="h-12 w-full border border-[#1A2C5E] bg-[#1A2C5E] text-sm font-medium text-[#FFFFFF] transition-colors duration-150 hover:bg-[#FBE773] hover:text-[#1A2C5E]"
+            className={
+              safeRedirectUrl
+                ? 'h-10 w-full border border-[var(--color-border-hover)] bg-[#FFFFFF] text-xs font-medium text-[#1A2C5E] transition-colors duration-150 hover:border-[#1A2C5E] hover:bg-[#F4F4F2]'
+                : 'h-12 w-full border border-[#1A2C5E] bg-[#1A2C5E] text-sm font-medium text-[#FFFFFF] transition-colors duration-150 hover:bg-[#FBE773] hover:text-[#1A2C5E]'
+            }
           >
             Done · Back to store
           </button>

@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { isPlainObject } from '../_lib/adminAuth.js';
+import { sendOrderConfirmationEmail } from '../_lib/orderEmail.js';
 import {
   getOrderByCode,
   updateOrderStatus,
@@ -164,10 +165,17 @@ export async function POST(request: Request): Promise<Response> {
       return Response.json({ error: 'Order update failed.' }, { status: 500 });
     }
 
+    const justBecamePaid =
+      existingOrder.paymentStatus !== 'paid' && updated.paymentStatus === 'paid';
+    const emailResult = justBecamePaid
+      ? await sendOrderConfirmationEmail(updated)
+      : { status: 'skipped' as const };
+
     return Response.json({
       received: true,
       orderId: payload.orderId,
       orderStatus: updated.paymentStatus,
+      emailStatus: emailResult.status,
     });
   } catch (error) {
     console.error('Midtrans webhook handler error:', error);

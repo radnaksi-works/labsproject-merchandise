@@ -97,7 +97,7 @@ function isValidEmail(email: string): boolean {
 }
 
 function isValidPhone(phone: string): boolean {
-  if (!/^[+\d][\d\s()-]{7,23}$/.test(phone)) {
+  if (!/^[+(\d][\d\s()-]{7,23}$/.test(phone)) {
     return false;
   }
   const digitCount = phone.replace(/\D/g, '').length;

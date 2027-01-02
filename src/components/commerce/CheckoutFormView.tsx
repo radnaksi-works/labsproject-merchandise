@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowUpRight, ShieldCheck, Store, Truck } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { formatIdr } from '../../lib/currency';
 import { loadMidtransSnapScript, requestMidtransCheckout } from '../../lib/midtrans';
 import { useCart } from '../../state/cart';
@@ -9,6 +9,8 @@ import type { CheckoutCustomer, FulfillmentMethod } from '../../types/cart';
 interface CheckoutFormViewProps {
   readonly initialCustomer?: CheckoutCustomer;
 }
+
+type InvalidField = 'name' | 'email' | 'phone' | null;
 
 function isValidEmail(email: string): boolean {
   if (email.length < 5 || email.length > 120) {
@@ -29,7 +31,7 @@ function isValidEmail(email: string): boolean {
 }
 
 function isValidPhone(phone: string): boolean {
-  if (!/^[+\d][\d\s()-]{7,23}$/.test(phone)) {
+  if (!/^[+(\d][\d\s()-]{7,23}$/.test(phone)) {
     return false;
   }
   const digitCount = phone.replace(/\D/g, '').length;
@@ -47,6 +49,11 @@ export function CheckoutFormView({ initialCustomer }: CheckoutFormViewProps) {
   } = useCart();
   const { openCart } = useOverlay();
 
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const emailInputRef = useRef<HTMLInputElement>(null);
+  const phoneInputRef = useRef<HTMLInputElement>(null);
+  const submittingRef = useRef(false);
+
   const [fullName, setFullName] = useState(initialCustomer?.fullName ?? '');
   const [email, setEmail] = useState(initialCustomer?.email ?? '');
   const [phone, setPhone] = useState(initialCustomer?.phone ?? '');
@@ -56,11 +63,30 @@ export function CheckoutFormView({ initialCustomer }: CheckoutFormViewProps) {
   );
   const [pickupNote, setPickupNote] = useState(initialCustomer?.pickupNote ?? '');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [invalidField, setInvalidField] = useState<InvalidField>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const focusInvalidInput = (field: Exclude<InvalidField, null>) => {
+    setInvalidField(field);
+    const target =
+      field === 'name'
+        ? nameInputRef.current
+        : field === 'email'
+          ? emailInputRef.current
+          : phoneInputRef.current;
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.focus();
+    }
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submittingRef.current) {
+      return;
+    }
     setErrorMessage(null);
+    setInvalidField(null);
 
     const trimmedName = fullName.trim();
     const trimmedEmail = email.trim();
@@ -70,14 +96,17 @@ export function CheckoutFormView({ initialCustomer }: CheckoutFormViewProps) {
 
     if (trimmedName.length < 2 || trimmedName.length > 80) {
       setErrorMessage('Please enter your full name (2 to 80 characters).');
+      focusInvalidInput('name');
       return;
     }
     if (!isValidEmail(trimmedEmail)) {
       setErrorMessage('Please enter a valid email address.');
+      focusInvalidInput('email');
       return;
     }
     if (!isValidPhone(trimmedPhone)) {
       setErrorMessage('Please enter a valid active phone number (digits only, 9 to 15 digits).');
+      focusInvalidInput('phone');
       return;
     }
 
@@ -93,6 +122,7 @@ export function CheckoutFormView({ initialCustomer }: CheckoutFormViewProps) {
     const submittedItems = [...state.lines];
     const submittedTotal = subtotalIdr;
 
+    submittingRef.current = true;
     setIsSubmitting(true);
     let snapOpened = false;
 
@@ -105,26 +135,58 @@ export function CheckoutFormView({ initialCustomer }: CheckoutFormViewProps) {
       }
 
       if (result.mode === 'midtrans-live') {
-        const snap = await loadMidtransSnapScript(result.clientKey, result.isProduction);
-        snapOpened = true;
-        snap.pay(result.token, {
-          onSuccess: (snapResult) => {
-            setIsSubmitting(false);
-            const label = snapResult.payment_type
-              ? `Midtrans (${snapResult.payment_type.toUpperCase()})`
-              : 'Midtrans';
-            completeOrder(
-              result.orderCode,
-              customer,
-              label,
-              'midtrans-live',
-              submittedItems,
-              submittedTotal,
-            );
-            openCart();
-          },
-          onPending: () => {
-            setIsSubmitting(false);
+        try {
+          const snap = await loadMidtransSnapScript(result.clientKey, result.isProduction);
+          try {
+            snap.hide?.();
+          } catch {
+            undefined;
+          }
+          snapOpened = true;
+          snap.pay(result.token, {
+            onSuccess: (snapResult) => {
+              submittingRef.current = false;
+              setIsSubmitting(false);
+              const label = snapResult.payment_type
+                ? `Midtrans (${snapResult.payment_type.toUpperCase()})`
+                : 'Midtrans';
+              completeOrder(
+                result.orderCode,
+                customer,
+                label,
+                'midtrans-live',
+                submittedItems,
+                submittedTotal,
+              );
+              openCart();
+            },
+            onPending: () => {
+              submittingRef.current = false;
+              setIsSubmitting(false);
+              openMidtransPayment(
+                result.orderCode,
+                customer,
+                'midtrans-live',
+                submittedItems,
+                submittedTotal,
+                result.redirectUrl,
+              );
+              openCart();
+            },
+            onError: () => {
+              submittingRef.current = false;
+              setIsSubmitting(false);
+              setErrorMessage('Midtrans payment could not be completed. Please try again.');
+            },
+            onClose: () => {
+              submittingRef.current = false;
+              setIsSubmitting(false);
+            },
+          });
+          return;
+        } catch {
+          snapOpened = false;
+          if (result.redirectUrl) {
             openMidtransPayment(
               result.orderCode,
               customer,
@@ -134,16 +196,11 @@ export function CheckoutFormView({ initialCustomer }: CheckoutFormViewProps) {
               result.redirectUrl,
             );
             openCart();
-          },
-          onError: () => {
-            setIsSubmitting(false);
-            setErrorMessage('Midtrans payment could not be completed. Please try again.');
-          },
-          onClose: () => {
-            setIsSubmitting(false);
-          },
-        });
-        return;
+            return;
+          }
+          setErrorMessage('Midtrans popup could not open. Please try again.');
+          return;
+        }
       }
 
       openMidtransPayment(
@@ -158,6 +215,7 @@ export function CheckoutFormView({ initialCustomer }: CheckoutFormViewProps) {
       setErrorMessage('Midtrans checkout could not load. Please refresh and try again.');
     } finally {
       if (!snapOpened) {
+        submittingRef.current = false;
         setIsSubmitting(false);
       }
     }
@@ -180,15 +238,6 @@ export function CheckoutFormView({ initialCustomer }: CheckoutFormViewProps) {
         </p>
       </div>
 
-      {errorMessage ? (
-        <div
-          role="alert"
-          className="border border-[#1A2C5E] bg-[#FBE773] px-4 py-3 text-xs font-medium text-[#1A2C5E]"
-        >
-          {errorMessage}
-        </div>
-      ) : null}
-
       <div className="space-y-4">
         <div className="space-y-1">
           <label
@@ -198,15 +247,27 @@ export function CheckoutFormView({ initialCustomer }: CheckoutFormViewProps) {
             Full name *
           </label>
           <input
+            ref={nameInputRef}
             id="checkout-name"
             type="text"
             required
             maxLength={80}
             autoComplete="name"
+            aria-invalid={invalidField === 'name'}
             value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
+            onChange={(e) => {
+              setFullName(e.target.value);
+              if (invalidField === 'name') {
+                setInvalidField(null);
+                setErrorMessage(null);
+              }
+            }}
             placeholder="Raka Pratama"
-            className="h-10 w-full border border-[var(--color-border-hover)] bg-[#FFFFFF] px-3 text-sm text-[#1A2C5E] placeholder:text-[var(--color-ink-muted)]/60 focus:border-[#1A2C5E]"
+            className={`h-10 w-full border px-3 text-sm text-[#1A2C5E] placeholder:text-[var(--color-ink-muted)]/60 focus:border-[#1A2C5E] ${
+              invalidField === 'name'
+                ? 'border-[#1A2C5E] bg-[#FBE773]/30'
+                : 'border-[var(--color-border-hover)] bg-[#FFFFFF]'
+            }`}
           />
         </div>
 
@@ -218,15 +279,27 @@ export function CheckoutFormView({ initialCustomer }: CheckoutFormViewProps) {
             Email address *
           </label>
           <input
+            ref={emailInputRef}
             id="checkout-email"
             type="email"
             required
             maxLength={120}
             autoComplete="email"
+            aria-invalid={invalidField === 'email'}
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (invalidField === 'email') {
+                setInvalidField(null);
+                setErrorMessage(null);
+              }
+            }}
             placeholder="raka@email.com"
-            className="h-10 w-full border border-[var(--color-border-hover)] bg-[#FFFFFF] px-3 text-sm text-[#1A2C5E] placeholder:text-[var(--color-ink-muted)]/60 focus:border-[#1A2C5E]"
+            className={`h-10 w-full border px-3 text-sm text-[#1A2C5E] placeholder:text-[var(--color-ink-muted)]/60 focus:border-[#1A2C5E] ${
+              invalidField === 'email'
+                ? 'border-[#1A2C5E] bg-[#FBE773]/30'
+                : 'border-[var(--color-border-hover)] bg-[#FFFFFF]'
+            }`}
           />
         </div>
 
@@ -239,15 +312,27 @@ export function CheckoutFormView({ initialCustomer }: CheckoutFormViewProps) {
               Phone number *
             </label>
             <input
+              ref={phoneInputRef}
               id="checkout-phone"
               type="tel"
               required
               maxLength={24}
               autoComplete="tel"
+              aria-invalid={invalidField === 'phone'}
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => {
+                setPhone(e.target.value);
+                if (invalidField === 'phone') {
+                  setInvalidField(null);
+                  setErrorMessage(null);
+                }
+              }}
               placeholder="081234567890"
-              className="font-mono-meta h-10 w-full border border-[var(--color-border-hover)] bg-[#FFFFFF] px-3 text-sm text-[#1A2C5E] placeholder:text-[var(--color-ink-muted)]/60 focus:border-[#1A2C5E]"
+              className={`font-mono-meta h-10 w-full border px-3 text-sm text-[#1A2C5E] placeholder:text-[var(--color-ink-muted)]/60 focus:border-[#1A2C5E] ${
+                invalidField === 'phone'
+                  ? 'border-[#1A2C5E] bg-[#FBE773]/30'
+                  : 'border-[var(--color-border-hover)] bg-[#FFFFFF]'
+              }`}
             />
           </div>
 
@@ -375,6 +460,15 @@ export function CheckoutFormView({ initialCustomer }: CheckoutFormViewProps) {
       </div>
 
       <div className="mt-auto space-y-3 pt-1">
+        {errorMessage ? (
+          <div
+            role="alert"
+            className="border border-[#1A2C5E] bg-[#FBE773] px-4 py-3 text-xs font-medium text-[#1A2C5E]"
+          >
+            {errorMessage}
+          </div>
+        ) : null}
+
         <button
           type="submit"
           disabled={isSubmitting}

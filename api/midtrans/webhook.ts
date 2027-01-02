@@ -124,7 +124,7 @@ export async function POST(request: Request): Promise<Response> {
       return Response.json({ error: 'Order not found.' }, { status: 404 });
     }
 
-    if (!/^\d+(?:\.00?)?$/.test(payload.grossAmount)) {
+    if (!/^(?:0|[1-9]\d*)(?:\.00?)?$/.test(payload.grossAmount)) {
       console.error('Midtrans webhook non-integer gross_amount:', {
         orderId: payload.orderId,
         reported: payload.grossAmount,

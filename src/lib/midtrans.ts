@@ -27,6 +27,7 @@ interface MidtransSnapCallbacks {
 
 interface MidtransSnapGlobal {
   readonly pay: (token: string, callbacks: MidtransSnapCallbacks) => void;
+  readonly hide?: () => void;
 }
 
 declare global {

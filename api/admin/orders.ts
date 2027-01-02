@@ -55,8 +55,8 @@ export async function PATCH(request: Request): Promise<Response> {
       return adminJson({ error: 'Invalid request body.' }, 400);
     }
 
-    const orderCode = typeof rawBody.orderCode === 'string' ? rawBody.orderCode.trim() : '';
-    if (!/^WSP-27-[A-Z0-9]{4,12}$/.test(orderCode)) {
+    const orderCode = typeof rawBody.orderCode === 'string' ? rawBody.orderCode : '';
+    if (orderCode !== orderCode.trim() || !/^WSP-27-[A-Z0-9]{4,12}$/.test(orderCode)) {
       return adminJson({ error: 'Invalid order code.' }, 400);
     }
 
